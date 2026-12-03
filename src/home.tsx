@@ -3,7 +3,7 @@ import { Action, BookingAction, Layout } from './layout';
 import { articles } from './content';
 import { bookingDescriptions, contactLinks, credentials, doctoraliaProfile, mapsRoute, site } from './site';
 
-const doctoraliaDirections = 'No Doctoralia, selecione Espaço Núr para Campinas ou Teleconsulta para atendimento online. O perfil também lista o consultório em Gurupi (TO).';
+const doctoraliaDirections = 'No Doctoralia, selecione Espaço Núr para Campinas ou Teleconsulta para atendimento online.';
 
 export function Home() {
   return (
