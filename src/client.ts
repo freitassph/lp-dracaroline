@@ -1,4 +1,5 @@
 import { setupPrivacy } from './consent';
+import { bookingDescriptions, contactLinks } from './site';
 
 function setupMenu() {
   const menu = document.querySelector<HTMLDialogElement>('#site-menu');
@@ -25,6 +26,52 @@ function setupMenu() {
   desktop.addEventListener('change', () => { if (desktop.matches && menu.open) menu.close(); });
 }
 
+function setupBooking() {
+  const dialog = document.querySelector<HTMLDialogElement>('#booking-dialog');
+  const description = dialog?.querySelector('#booking-description');
+  const whatsapp = dialog?.querySelector<HTMLAnchorElement>('[data-booking-whatsapp]');
+  if (!dialog || !description || !whatsapp) return;
+
+  const menu = document.querySelector<HTMLDialogElement>('#site-menu');
+  const menuToggle = document.querySelector<HTMLButtonElement>('[data-open-menu]');
+  for (const opener of document.querySelectorAll<HTMLButtonElement>('[data-booking-mode]')) {
+    opener.addEventListener('click', () => {
+      if (dialog.open) return;
+      const requestedMode = opener.dataset.bookingMode;
+      const mode = requestedMode === 'inPerson' || requestedMode === 'online' ? requestedMode : 'general';
+      description.textContent = bookingDescriptions[mode];
+      whatsapp.href = contactLinks[mode];
+
+      if (menu?.open && menu.contains(opener)) {
+        menu.close();
+        menuToggle?.focus({ preventScroll: true });
+      } else {
+        opener.focus({ preventScroll: true });
+      }
+      dialog.showModal();
+    });
+  }
+
+  let startedOnBackdrop = false;
+  dialog.addEventListener('pointerdown', event => { startedOnBackdrop = event.target === dialog; });
+  dialog.addEventListener('click', event => {
+    if (startedOnBackdrop && event.target === dialog) dialog.close();
+    startedOnBackdrop = false;
+  });
+
+  const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button, a[href]'));
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusedIndex = controls.findIndex(control => control === document.activeElement);
+    const nextIndex = event.shiftKey
+      ? (focusedIndex > 0 ? focusedIndex - 1 : controls.length - 1)
+      : (focusedIndex + 1) % controls.length;
+    event.preventDefault();
+    controls[nextIndex]?.focus();
+  });
+  document.documentElement.dataset.bookingReady = 'true';
+}
+
 function setupMotion() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   const viewport = new IntersectionObserver(entries => {
@@ -44,6 +91,7 @@ if ('HTMLDialogElement' in window && typeof HTMLDialogElement.prototype.showModa
   }
 
   setupMenu();
+  setupBooking();
   document.documentElement.dataset.siteReady = 'true';
   setupPrivacy();
 }

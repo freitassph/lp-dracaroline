@@ -1,7 +1,9 @@
 import { ContourArt, Icon, Monogram } from './icons';
-import { Action, Layout } from './layout';
+import { Action, BookingAction, Layout } from './layout';
 import { articles } from './content';
-import { contactLinks, credentials, mapsRoute, site } from './site';
+import { bookingDescriptions, contactLinks, credentials, doctoraliaProfile, mapsRoute, site } from './site';
+
+const doctoraliaDirections = 'No Doctoralia, selecione Espaço Núr para Campinas ou Teleconsulta para atendimento online. O perfil também lista o consultório em Gurupi (TO).';
 
 export function Home() {
   return (
@@ -12,7 +14,7 @@ export function Home() {
           <h1 id="hero-heading">Psiquiatria em<br className="hero-break" /> Campinas <em>e online.</em></h1>
           <p className="hero-summary">Na consulta, conversamos sobre o que mudou na sua rotina, como anda sua saúde e quais caminhos de cuidado fazem sentido para você.</p>
           <div className="hero-actions">
-            <Action href="#contato">Consultar horários</Action>
+            <BookingAction>Consultar horários</BookingAction>
             <a className="quiet-link" href="#diferenciais">Como é a consulta <Icon name="down" /></a>
           </div>
           <div className="hero-identity">
@@ -52,6 +54,7 @@ export function Home() {
       <Contact />
       <Readings />
       <Questions />
+      <BookingDialog />
     </Layout>
   );
 }
@@ -119,7 +122,7 @@ function Contact() {
         <div className="contact-intro" data-reveal>
           <p className="eyebrow"><span /> Agendamento</p>
           <h2 id="contact-heading">Escolha como quer <em>ser atendido.</em></h2>
-          <p>Consulte horários e condições do atendimento particular pelo WhatsApp do consultório.</p>
+          <p>Consulte horários do atendimento particular com a secretária ou pelo Doctoralia.</p>
         </div>
         <div className="contact-grid">
           <article className="contact-option" id="presencial" tabIndex={-1}>
@@ -129,7 +132,7 @@ function Contact() {
               <address><strong>{office.name}</strong><br />{office.street}<br />{office.neighborhood}, {office.city} – {office.region}<br />CEP {office.postalCode}</address>
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
-            <Action href={contactLinks.inPerson} external icon="chat">Agendar em Campinas</Action>
+            <BookingAction mode="inPerson" icon="chat">Agendar em Campinas</BookingAction>
           </article>
           <article className="contact-option" id="online" tabIndex={-1}>
             <div className="contact-icon"><Icon name="video" /></div>
@@ -137,12 +140,37 @@ function Contact() {
             <div className="contact-detail">
               <p>Converse por vídeo de um lugar reservado. Depois de combinar a data e o horário, você recebe as instruções de acesso à consulta.</p>
             </div>
-            <Action href={contactLinks.online} external icon="chat">Agendar consulta online</Action>
+            <BookingAction mode="online" icon="chat">Agendar consulta online</BookingAction>
           </article>
         </div>
         <p className="contact-note"><Icon name="shield" /> O WhatsApp {site.phoneLabel} é para informações e horários. Reserve os detalhes da sua saúde para a consulta.</p>
+        <div className="booking-fallback doctoralia-fallback">
+          <Action href={doctoraliaProfile} variant="secondary" external>Agendar pelo Doctoralia</Action>
+          <p>{doctoraliaDirections}</p>
+        </div>
       </div>
     </section>
+  );
+}
+
+function BookingDialog() {
+  return (
+    <dialog id="booking-dialog" className="booking-dialog" aria-labelledby="booking-title" aria-describedby="booking-description">
+      <div className="booking-dialog-inner">
+        <div className="booking-heading">
+          <h2 id="booking-title">Como quer agendar?</h2>
+          <button type="button" className="icon-button" data-close-dialog aria-label="Fechar agendamento" autoFocus><Icon name="close" /></button>
+        </div>
+        <p id="booking-description">{bookingDescriptions.general}</p>
+        <div className="booking-options">
+          <a className="action action--primary" data-booking-whatsapp href={contactLinks.general} target="_blank" rel="noopener noreferrer">
+            Falar com a secretária<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
+          </a>
+          <Action href={doctoraliaProfile} variant="secondary" external>Agendar pelo Doctoralia</Action>
+        </div>
+        <p>{doctoraliaDirections}</p>
+      </div>
+    </dialog>
   );
 }
 

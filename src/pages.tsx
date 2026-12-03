@@ -57,6 +57,7 @@ export function PrivacyPage() {
       <section>
         <h2>Contato e serviços de terceiros</h2>
         <p>Ao seguir para o WhatsApp, você passa a usar um serviço com política própria. O texto inicial é editável. Se você enviar uma mensagem, o consultório usa o número e o conteúdo enviado para responder ao pedido administrativo e cumprir obrigações aplicáveis. Evite enviar exames, laudos, documentos ou informações clínicas no primeiro contato.</p>
+        <p>Ao abrir o perfil na Doctoralia, você passa a usar a plataforma, que tem política de privacidade própria. Este site não envia dados de agendamento à Doctoralia.</p>
         <p>Hospedagem, contato e eventual análise de audiência usam fornecedores que podem processar informações em outros países. Os dados são mantidos durante o tempo necessário às finalidades e aos prazos aplicáveis. Consulte o canal abaixo para informações sobre os prazos e as operações que se aplicam ao seu caso.</p>
       </section>
       <section>
@@ -77,7 +78,7 @@ export function TermsPage() {
       </section>
       <section>
         <h2>Contato e agendamento</h2>
-        <p>O botão de contato abre o WhatsApp. A conversa é voltada a horários, valores, modalidade e orientações. A consulta está marcada depois que o consultório confirmar o horário e as condições. Dúvidas sobre cancelamento ou remarcação devem ser tratadas com a equipe.</p>
+        <p>Você pode falar com a secretária pelo WhatsApp ou consultar horários no perfil da Dra. Caroline na Doctoralia. Pelo WhatsApp, aguarde a confirmação do horário e das condições pelo consultório. Pela Doctoralia, siga as orientações da plataforma para marcar, remarcar ou cancelar uma consulta.</p>
       </section>
       <section>
         <h2>Consulta remota</h2>

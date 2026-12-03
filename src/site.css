@@ -334,6 +334,11 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .contact-option .action { margin-top: 7px; }
 .contact-note { display: flex; align-items: center; gap: 9px; margin-top: 18px; color: var(--muted); font-size: .82rem; }
 .contact-note .icon { width: 19px; height: 19px; }
+.booking-action,
+:root[data-booking-ready] .booking-fallback { display: none; }
+:root[data-booking-ready] .booking-action { display: inline-flex; }
+.doctoralia-fallback { margin-top: 18px; }
+.doctoralia-fallback p { margin-top: 10px; color: var(--muted); font-size: .88rem; }
 
 .readings-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(29px, 4vw, 53px); gap: 17px; }
 .reading { min-width: 0; }
@@ -446,7 +451,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .cookie-actions .action:hover { background: #5a3c31; }
 .cookie-actions .text-button { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 4px; color: #f1c9b5; font-size: .78rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .cookie-notice :focus-visible { outline-color: #f2c6ae; }
-.privacy-dialog {
+.privacy-dialog, .booking-dialog {
   width: min(520px, calc(100% - 30px));
   max-height: min(640px, calc(100dvh - 32px));
   padding: clamp(18px, 4vw, 33px);
@@ -457,10 +462,13 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   box-shadow: 0 20px 85px #32221e33;
   overscroll-behavior: contain;
 }
-.privacy-dialog::backdrop { background: #2f211cc7; }
-.privacy-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 13px; }
-.privacy-dialog h2 { font-size: clamp(2.4rem, 6vw, 3.55rem); }
-.privacy-dialog p, .preference-row small { color: var(--muted); font-size: .88rem; }
+.privacy-dialog::backdrop, .booking-dialog::backdrop { background: #2f211cc7; }
+.privacy-heading, .booking-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 13px; }
+.privacy-dialog h2, .booking-dialog h2 { font-size: clamp(2.4rem, 6vw, 3.55rem); }
+.privacy-dialog p, .booking-dialog p, .preference-row small { color: var(--muted); font-size: .88rem; }
+.booking-dialog { padding: 0; }
+.booking-dialog-inner { padding: clamp(18px, 4vw, 33px); }
+.booking-options { display: grid; gap: 10px; margin-block: 22px 16px; }
 .preference-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
 .preference-row h3, .preference-row strong { font: 650 .92rem/1.35 var(--body); }
 .preference-row > span:last-child { color: var(--accent); font-size: .79rem; font-weight: 650; }

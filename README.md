@@ -1,6 +1,6 @@
 # Dra. Caroline Aires
 
-Site de psiquiatria particular em Campinas e online. React renderiza as páginas no build. O visitante recebe HTML estático com estilos e um módulo de interação. O contato é iniciado no WhatsApp do consultório.
+Site de psiquiatria particular em Campinas e online. React renderiza as páginas no build. O visitante recebe HTML estático com estilos e um módulo de interação. O agendamento oferece o WhatsApp do consultório e o perfil público na Doctoralia.
 
 ## Desenvolvimento
 
