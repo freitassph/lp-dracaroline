@@ -23,7 +23,25 @@ const channels = {
 } as const;
 
 const sectionHashes = new Set(['#inicio', '#conteudo', '#sobre', '#tratamentos', '#diferenciais', '#contato', '#presencial', '#online', '#leituras', '#faq']);
+const pageFields = {
+  page_location: site.origin + '/',
+  page_title: 'Página inicial',
+  page_referrer: '',
+};
+const bookingEvents = {
+  doctoralia: 'booking_doctoralia_click',
+  whatsapp: 'booking_whatsapp_click',
+} as const;
 let active = false;
+
+function gtag(..._command: unknown[]) {
+  (window.dataLayer ??= []).push(arguments);
+}
+
+export function trackBookingClick(channel: keyof typeof bookingEvents) {
+  if (!active || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
+  gtag('event', bookingEvents[channel], { ...pageFields, send_to: measurementId });
+}
 
 function campaignFields() {
   const params = new URLSearchParams(location.search);
@@ -49,20 +67,10 @@ export function beginMeasurement(id: string) {
 
   active = true;
   window[`ga-disable-${id}`] = false;
-  const queue = window.dataLayer ??= [];
-  function gtag(..._command: unknown[]) {
-    queue.push(arguments);
-  }
   const advertisingDenied = {
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
-  };
-
-  const pageFields = {
-    page_location: site.origin + '/',
-    page_title: 'Página inicial',
-    page_referrer: '',
   };
 
   const tagSettings = {

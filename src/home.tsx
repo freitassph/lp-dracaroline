@@ -1,7 +1,7 @@
 import { ContourArt, Icon, Monogram } from './icons';
 import { Action, BookingAction, Layout } from './layout';
 import { articles } from './content';
-import { bookingDescriptions, contactLinks, credentials, doctoraliaProfile, mapsRoute, site } from './site';
+import { bookingDescriptions, credentials, doctoraliaProfile, mapsRoute, site } from './site';
 
 const doctoraliaDirections = 'No Doctoralia, selecione Espaço Núr para Campinas ou Teleconsulta para atendimento online.';
 
@@ -163,10 +163,12 @@ function BookingDialog() {
         </div>
         <p id="booking-description">{bookingDescriptions.general}</p>
         <div className="booking-options">
-          <a className="action action--primary" data-booking-whatsapp href={contactLinks.general} target="_blank" rel="noopener noreferrer">
+          <button type="button" className="action action--primary" data-booking-whatsapp>
             Falar com a secretária<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
-          </a>
-          <Action href={doctoraliaProfile} variant="secondary" external>Agendar pelo Doctoralia</Action>
+          </button>
+          <button type="button" className="action action--secondary" data-booking-doctoralia>
+            Agendar pelo Doctoralia<Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span>
+          </button>
         </div>
         <p>{doctoraliaDirections}</p>
       </div>

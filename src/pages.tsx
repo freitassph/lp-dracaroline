@@ -50,8 +50,8 @@ export function PrivacyPage() {
       <section id="cookies">
         <h2>Preferências de cookies</h2>
         <p>Sua escolha fica neste navegador por até 180 dias sob a chave <code>caroline-privacidade</code>. Ela guarda a opção escolhida, a versão e a validade. Você pode abrir as preferências para mudar sua decisão a qualquer momento.</p>
-        <p>Quando a medição de audiência estiver disponível e você a autorizar, o Google Analytics poderá registrar visitas à página inicial e categorias de origem, além de informações técnicas do acesso. A medição pode usar o cookie <code>_ga</code> e um cookie específico da propriedade, configurados para até 90 dias. O uso está vinculado ao consentimento e a preferência pode ser revogada aqui ou no rodapé.</p>
-        <p>Informações clínicas, dados do WhatsApp e cliques de agendamento ficam fora da medição. A página não carrega pixel da Meta.</p>
+        <p>Quando você autoriza a medição de audiência, o Google Analytics pode contar visitas à página inicial, categorias de origem e cliques nas opções WhatsApp e Doctoralia, além de informações técnicas do acesso. A medição pode usar o cookie <code>_ga</code> e um cookie específico da propriedade, configurados para até 90 dias. Você pode revogar a autorização aqui ou no rodapé.</p>
+        <p>A medição de cliques registra a opção escolhida. Informações da consulta, mensagens e endereços dos links ficam fora desses eventos. A página não carrega pixel da Meta.</p>
         <button className="action action--secondary enhanced" data-open-privacy type="button">Abrir preferências de cookies</button>
       </section>
       <section>

@@ -4,13 +4,15 @@ type Choice = 'necessary' | 'analytics';
 type Preference = { version: number; choice: Choice; expiresAt: number };
 
 const storageKey = 'caroline-privacidade';
-const policyVersion = 2;
+const policyVersion = 3;
 const preferenceLifetime = 180 * 24 * 60 * 60 * 1000;
 
 function readPreference(): Choice | null {
   try {
     const record = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Partial<Preference> | null;
-    if (record?.version !== policyVersion || typeof record.expiresAt !== 'number' || record.expiresAt <= Date.now()) return null;
+    if (!record || typeof record.expiresAt !== 'number' || record.expiresAt <= Date.now()) return null;
+    if (record.version === 2 && record.choice === 'necessary') return 'necessary';
+    if (record.version !== policyVersion) return null;
     return record.choice === 'necessary' || record.choice === 'analytics' ? record.choice : null;
   } catch {
     return null;

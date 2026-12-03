@@ -1,5 +1,6 @@
 import { setupPrivacy } from './consent';
-import { bookingDescriptions, contactLinks } from './site';
+import { trackBookingClick } from './analytics';
+import { bookingDescriptions, contactLinks, doctoraliaProfile, type BookingMode } from './site';
 
 function setupMenu() {
   const menu = document.querySelector<HTMLDialogElement>('#site-menu');
@@ -29,18 +30,19 @@ function setupMenu() {
 function setupBooking() {
   const dialog = document.querySelector<HTMLDialogElement>('#booking-dialog');
   const description = dialog?.querySelector('#booking-description');
-  const whatsapp = dialog?.querySelector<HTMLAnchorElement>('[data-booking-whatsapp]');
-  if (!dialog || !description || !whatsapp) return;
+  const whatsapp = dialog?.querySelector<HTMLButtonElement>('[data-booking-whatsapp]');
+  const doctoralia = dialog?.querySelector<HTMLButtonElement>('[data-booking-doctoralia]');
+  if (!dialog || !description || !whatsapp || !doctoralia) return;
 
+  let mode: BookingMode = 'general';
   const menu = document.querySelector<HTMLDialogElement>('#site-menu');
   const menuToggle = document.querySelector<HTMLButtonElement>('[data-open-menu]');
   for (const opener of document.querySelectorAll<HTMLButtonElement>('[data-booking-mode]')) {
     opener.addEventListener('click', () => {
       if (dialog.open) return;
       const requestedMode = opener.dataset.bookingMode;
-      const mode = requestedMode === 'inPerson' || requestedMode === 'online' ? requestedMode : 'general';
+      mode = requestedMode === 'inPerson' || requestedMode === 'online' ? requestedMode : 'general';
       description.textContent = bookingDescriptions[mode];
-      whatsapp.href = contactLinks[mode];
 
       if (menu?.open && menu.contains(opener)) {
         menu.close();
@@ -51,6 +53,16 @@ function setupBooking() {
       dialog.showModal();
     });
   }
+
+  // Keep booking destinations out of link-click auto collection.
+  whatsapp.addEventListener('click', () => {
+    window.open(contactLinks[mode], '_blank', 'noopener,noreferrer');
+    trackBookingClick('whatsapp');
+  });
+  doctoralia.addEventListener('click', () => {
+    window.open(doctoraliaProfile, '_blank', 'noopener,noreferrer');
+    trackBookingClick('doctoralia');
+  });
 
   let startedOnBackdrop = false;
   dialog.addEventListener('pointerdown', event => { startedOnBackdrop = event.target === dialog; });

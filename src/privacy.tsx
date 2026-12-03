@@ -8,7 +8,7 @@ export function PrivacyControls() {
           <Icon name="shield" />
           <div>
             <h2 id="cookie-title">Cookies de análise</h2>
-            <p>Você decide se este site pode medir visitas.</p>
+            <p>Você decide se este site pode contar visitas e cliques nas opções de agendamento.</p>
           </div>
         </div>
         <div className="cookie-actions">
@@ -22,7 +22,7 @@ export function PrivacyControls() {
           <h2 id="privacy-title">Preferências de cookies</h2>
           <button type="button" className="icon-button" data-close-dialog aria-label="Fechar preferências" autoFocus><Icon name="close" /></button>
         </div>
-        <p data-privacy-unavailable>A medição de visitas está desativada neste site.</p>
+        <p data-privacy-unavailable>A medição de audiência está desativada neste site.</p>
         <div data-privacy-options hidden>
           <p>Você pode navegar e falar com o consultório com qualquer escolha.</p>
           <div className="preference-row">
@@ -30,7 +30,7 @@ export function PrivacyControls() {
             <span>Ativo</span>
           </div>
           <label className="preference-row">
-            <span><strong>Medição de audiência</strong><small>Ajuda a contar visitas e entender por quais canais as pessoas chegam.</small></span>
+            <span><strong>Medição de audiência</strong><small>Conta visitas, categorias de origem e cliques no WhatsApp ou Doctoralia.</small></span>
             <input type="checkbox" data-cookie-option />
           </label>
           <p className="privacy-feedback" role="status" data-privacy-feedback hidden />

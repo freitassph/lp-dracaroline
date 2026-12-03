@@ -57,15 +57,18 @@ const texts = Array.from(home.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g), ([,
   assert.deepEqual(Array.from(url.searchParams.keys()), ['text']);
   return url.searchParams.get('text');
 });
-assert.equal(texts.length, 3);
+assert.equal(texts.length, 2);
 assert.match(texts[0], /presencial.+Espaço Núr.+Campinas/);
 assert.match(texts[1], /consulta online.+videochamada/);
 assert.notEqual(texts[0], texts[1]);
-assert.match(texts[2], /Campinas ou online/);
-assert.match(home, /<dialog id="booking-dialog"[^>]+aria-labelledby="booking-title"[^>]+aria-describedby="booking-description"/);
+const bookingDialog = home.match(/<dialog id="booking-dialog"[^>]+aria-labelledby="booking-title"[^>]+aria-describedby="booking-description"[\s\S]+?<\/dialog>/)?.[0];
+assert.ok(bookingDialog, 'O diálogo de agendamento deve ter título e descrição.');
+assert.match(bookingDialog, /<button [^>]*data-booking-whatsapp/);
+assert.match(bookingDialog, /<button [^>]*data-booking-doctoralia/);
+assert.doesNotMatch(bookingDialog, /<a\b|\bhref=/, 'O diálogo não expõe destinos como links para a medição automática.');
 const doctoralia = 'https://www.doctoralia.com.br/perfil/caroline-aires-henrique-de-santana';
 const doctoraliaLinks = Array.from(home.matchAll(/<a[^>]+href="([^"]*doctoralia\.com\.br[^"]*)"[^>]*>/g));
-assert.equal(doctoraliaLinks.length, 2, 'O perfil precisa estar no diálogo e no fluxo sem JavaScript.');
+assert.equal(doctoraliaLinks.length, 1, 'O link direto do perfil precisa estar no fluxo sem JavaScript.');
 for (const [link, href] of doctoraliaLinks) {
   assert.equal(href, doctoralia);
   assert.match(link, /target="_blank" rel="noopener noreferrer"/);
@@ -111,4 +114,4 @@ assert.match(headers['Content-Security-Policy'], /frame-ancestors 'none'/);
 assert.match(headers['Content-Security-Policy'], /form-action 'none'/);
 assert.doesNotMatch(headers['Content-Security-Policy'], /unsafe-inline|unsafe-eval/);
 
-console.log('Artefato verificado: 7 rotas, 1 URL indexável, 3 mensagens de contato, perfil Doctoralia, mapa, metadados, verificação Google, 3 formatos de ícone e cabeçalhos declarados.');
+console.log('Artefato verificado: 7 rotas, 1 URL indexável, diálogo sem links externos e 3 destinos sem JavaScript, mapa, metadados, verificação Google, 3 formatos de ícone e cabeçalhos declarados.');
