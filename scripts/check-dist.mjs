@@ -111,6 +111,12 @@ assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
 const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
 assert.notEqual(config.cleanUrls, true, 'A URL do arquivo de verificação precisa manter .html.');
 assert.deepEqual(config.redirects[0], {
+  source: '/',
+  has: [{ type: 'host', value: 'dracaroline.vercel.app' }],
+  destination: canonical,
+  permanent: true,
+}, 'A raiz do alias legado deve redirecionar explicitamente para a home oficial.');
+assert.deepEqual(config.redirects[1], {
   source: '/:path*',
   has: [{ type: 'host', value: 'dracaroline.vercel.app' }],
   destination: canonical + ':path*',

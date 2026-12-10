@@ -3,6 +3,12 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "dracaroline.vercel.app" }],
+      "destination": "https://dracarolineaires.com.br/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "dracaroline.vercel.app" }],
       "destination": "https://dracarolineaires.com.br/:path*",
