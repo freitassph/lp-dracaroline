@@ -17,7 +17,13 @@ assert.ok(home, 'A home precisa estar no artefato.');
 const canonical = home.match(/<link rel="canonical" href="([^"]+)"\s*\/>/)?.[1];
 assert.equal(canonical, 'https://dracarolineaires.com.br/');
 assert.match(home, /<meta name="robots" content="index, follow, max-image-preview:large"/);
-assert.match(home, /<h1[^>]*>Psiquiatria em/);
+assert.match(home, /<title>Psiquiatra em Campinas \| Dra\. Caroline Aires<\/title>/);
+assert.match(home, /<meta name="description" content="[^"]*para adultos[^"]*Parque Taquaral/);
+assert.match(home, /<h1[^>]*>Psiquiatria em<br[^>]*\/> <em>Campinas\.<\/em><\/h1>/);
+assert.match(home, /class="hero-summary">Consulta para adultos.+Parque Taquaral.+online por videochamada/);
+assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
+assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
+assert.match(home, /Como consultar horários em Campinas\?/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
@@ -43,13 +49,18 @@ assert.ok(schemaJson);
 const graph = JSON.parse(schemaJson)['@graph'];
 const person = graph.find(item => item['@type'] === 'Person');
 const office = graph.find(item => item['@type'] === 'Place');
+const page = graph.find(item => item['@type'] === 'WebPage');
+assert.equal(page.mainEntity['@id'], person['@id']);
 assert.ok(person.sameAs.includes('https://www.instagram.com/dracarolineaires/'));
 assert.equal(person.workLocation['@id'], office['@id']);
 assert.equal(office.address.streetAddress, 'Rua Percílio Neto, 293');
 for (const service of graph.filter(item => item['@type'] === 'Service')) {
   assert.equal(service.provider['@id'], person['@id']);
+  assert.deepEqual(service.audience, { '@type': 'PeopleAudience', audienceType: 'Adultos' });
   assert.ok(home.includes(`id="${new URL(service.url).hash.slice(1)}"`));
 }
+assert.equal(graph.find(item => item.url === canonical + '#presencial').areaServed.name, 'Campinas');
+assert.equal(graph.find(item => item.url === canonical + '#online').areaServed, undefined);
 
 const texts = Array.from(home.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g), ([, href]) => {
   const url = new URL(href);
@@ -99,6 +110,12 @@ assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
 
 const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
 assert.notEqual(config.cleanUrls, true, 'A URL do arquivo de verificação precisa manter .html.');
+assert.deepEqual(config.redirects[0], {
+  source: '/:path*',
+  has: [{ type: 'host', value: 'dracaroline.vercel.app' }],
+  destination: canonical + ':path*',
+  permanent: true,
+}, 'O alias legado deve redirecionar permanentemente para a mesma rota do domínio oficial.');
 assert.deepEqual(config.rewrites, [
   { source: '/privacidade', destination: '/privacidade.html' },
   { source: '/termos', destination: '/termos.html' },

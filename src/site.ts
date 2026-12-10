@@ -18,8 +18,8 @@ export const site = {
   instagram: 'https://www.instagram.com/dracarolineaires/',
   portrait: '/assets/caroline-aires-1080.webp',
   socialImage: '/assets/og-caroline.png',
-  title: 'Dra. Caroline Aires | Psiquiatra em Campinas e online',
-  description: 'Consulta psiquiátrica particular com a Dra. Caroline Aires em Campinas e online. Conheça a médica, as áreas de atuação e como consultar horários.',
+  title: 'Psiquiatra em Campinas | Dra. Caroline Aires',
+  description: 'Psiquiatria particular para adultos com a Dra. Caroline Aires, no Espaço Núr, Parque Taquaral, em Campinas, ou online. Saiba como é a primeira consulta.',
 } as const;
 
 const whatsappBase = `https://wa.me/${site.phone}`;

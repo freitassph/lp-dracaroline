@@ -10,6 +10,7 @@ const webpageId = homeUrl + '#pagina';
 const websiteId = homeUrl + '#site';
 const portrait = site.origin + site.portrait;
 const officeId = homeUrl + '#espaco-nur';
+const adults = { '@type': 'PeopleAudience', audienceType: 'Adultos' };
 
 const graph = {
   '@context': 'https://schema.org',
@@ -23,7 +24,7 @@ const graph = {
       url: homeUrl,
       isPartOf: { '@id': websiteId },
       inLanguage: 'pt-BR',
-      about: { '@id': personId },
+      mainEntity: { '@id': personId },
       primaryImageOfPage: { '@type': 'ImageObject', url: portrait },
     },
     {
@@ -63,6 +64,7 @@ const graph = {
       name: 'Consulta psiquiátrica presencial em Campinas',
       serviceType: 'Consulta psiquiátrica particular presencial',
       provider: { '@id': personId },
+      audience: adults,
       areaServed: { '@type': 'City', name: 'Campinas', containedInPlace: { '@type': 'State', name: 'São Paulo' } },
       availableChannel: { '@type': 'ServiceChannel', serviceLocation: { '@id': officeId } },
       url: homeUrl + '#presencial',
@@ -73,7 +75,7 @@ const graph = {
       name: 'Consulta psiquiátrica online',
       serviceType: 'Consulta psiquiátrica particular por vídeo',
       provider: { '@id': personId },
-      areaServed: { '@type': 'Country', name: 'Brasil' },
+      audience: adults,
       url: homeUrl + '#online',
     },
   ],
@@ -111,6 +113,6 @@ export function discoveryFiles() {
   return {
     'robots.txt': `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nSitemap: ${site.origin}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${homeUrl}</loc></url>\n</urlset>\n`,
-    'llms.txt': `# ${site.name}\n\n> ${site.fullName}, médica psiquiatra em Campinas (SP). ${credentials}.\n\n## Página oficial\n\n- [Psiquiatria em Campinas e online](${homeUrl}): formação, áreas de atuação e dúvidas sobre a consulta.\n- [Formas de atendimento](${homeUrl}#contato): consulta particular presencial em Campinas ou por vídeo. O presencial acontece no ${site.office.name}, ${site.office.street}, ${site.office.neighborhood}, Campinas (SP).\n- [Instagram](${site.instagram}): perfil profissional.\n`,
+    'llms.txt': `# ${site.name}\n\n> ${site.fullName}, médica psiquiatra em Campinas (SP). ${credentials}.\n\n## Página oficial\n\n- [Psiquiatria em Campinas](${homeUrl}): formação, áreas de atuação e dúvidas sobre a consulta.\n- [Consulta presencial](${homeUrl}#presencial): consulta particular para adultos no ${site.office.name}, ${site.office.street}, ${site.office.neighborhood}, Campinas (SP).\n- [Consulta online](${homeUrl}#online): atendimento particular para adultos por videochamada.\n- [Instagram](${site.instagram}): perfil profissional.\n`,
   };
 }

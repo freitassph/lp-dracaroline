@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "dracaroline.vercel.app" }],
+      "destination": "https://dracarolineaires.com.br/:path*",
+      "permanent": true
+    },
     { "source": "/index", "destination": "/", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/privacidade.html", "destination": "/privacidade", "permanent": true },

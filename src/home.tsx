@@ -11,8 +11,8 @@ export function Home() {
       <section className="hero frame" aria-labelledby="hero-heading">
         <div className="hero-content">
           <p className="eyebrow hero-kicker"><span /> Consulta psiquiátrica particular</p>
-          <h1 id="hero-heading">Psiquiatria em<br className="hero-break" /> Campinas <em>e online.</em></h1>
-          <p className="hero-summary">Na consulta, conversamos sobre o que mudou na sua rotina, como anda sua saúde e quais caminhos de cuidado fazem sentido para você.</p>
+          <h1 id="hero-heading">Psiquiatria em<br className="hero-break" /> <em>Campinas.</em></h1>
+          <p className="hero-summary">Consulta para adultos no Espaço Núr, no Parque Taquaral, ou online por videochamada.</p>
           <div className="hero-actions">
             <BookingAction>Consultar horários</BookingAction>
             <a className="quiet-link" href="#diferenciais">Como é a consulta <Icon name="down" /></a>
@@ -100,6 +100,7 @@ function Consultation() {
       <div className="consultation-intro" data-reveal>
         <p className="eyebrow"><span /> A primeira consulta</p>
         <h2 id="consultation-heading">O que você pode <em>esperar.</em></h2>
+        <a className="quiet-link" href="/leituras/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta <Icon name="diagonal" /></a>
       </div>
       <ol className="steps">
         {steps.map(({ title, text }, index) => (
@@ -139,6 +140,7 @@ function Contact() {
             <h3>Consulta online</h3>
             <div className="contact-detail">
               <p>Converse por vídeo de um lugar reservado. Depois de combinar a data e o horário, você recebe as instruções de acesso à consulta.</p>
+              <a className="quiet-link" href="/leituras/consulta-psiquiatrica-online">Como se preparar para a consulta online <Icon name="diagonal" /></a>
             </div>
             <BookingAction mode="online" icon="chat">Agendar consulta online</BookingAction>
           </article>
@@ -200,7 +202,8 @@ function Readings() {
 }
 
 const questions = [
-  { question: 'A Dra. Caroline atende presencialmente em Campinas?', answer: `Sim. As consultas presenciais acontecem no ${site.office.name}, na ${site.office.street}, ${site.office.neighborhood}, em Campinas (SP). Consulte os horários pelo WhatsApp do consultório.` },
+  { question: 'Onde fica o consultório em Campinas?', answer: `O atendimento presencial acontece no ${site.office.name}, na ${site.office.street}, ${site.office.neighborhood}, em Campinas (SP), CEP ${site.office.postalCode}.` },
+  { question: 'Como consultar horários em Campinas?', answer: 'No Doctoralia, escolha Espaço Núr. Se preferir o WhatsApp, a secretária confirma a disponibilidade e orienta sobre as condições da consulta.' },
   { question: 'Como funciona a consulta online?', answer: 'O atendimento acontece por videochamada. Após confirmar o horário, a equipe envia as orientações de acesso. A médica avalia se a modalidade online é adequada e orienta quando o presencial for necessário.' },
   { question: 'O atendimento é particular ou por convênio?', answer: 'O atendimento é particular. O consultório informa as condições antes de confirmar o horário. Para saber se o seu plano oferece reembolso, consulte a operadora.' },
   { question: 'Preciso ter um diagnóstico para marcar?', answer: 'Você pode procurar uma avaliação mesmo sem diagnóstico. Na consulta, pode contar o que tem chamado sua atenção e trazer suas dúvidas.' },
