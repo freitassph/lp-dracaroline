@@ -24,6 +24,7 @@ assert.match(home, /class="hero-summary">Consulta para adultos.+Parque Taquaral.
 assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
 assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
 assert.match(home, /Como consultar horários em Campinas\?/);
+assert.match(home, /class="hero-actions"><button[^>]*data-booking-mode="inPerson"[^>]*>Ver horários em Campinas/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
@@ -68,10 +69,10 @@ const texts = Array.from(home.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g), ([,
   assert.deepEqual(Array.from(url.searchParams.keys()), ['text']);
   return url.searchParams.get('text');
 });
-assert.equal(texts.length, 2);
+assert.equal(texts.length, 3, 'Dois links presenciais (abertura e contato) e um online.');
+assert.equal(texts[0], texts[1]);
 assert.match(texts[0], /presencial.+Espaço Núr.+Campinas/);
-assert.match(texts[1], /consulta online.+videochamada/);
-assert.notEqual(texts[0], texts[1]);
+assert.match(texts[2], /consulta online.+videochamada/);
 const bookingDialog = home.match(/<dialog id="booking-dialog"[^>]+aria-labelledby="booking-title"[^>]+aria-describedby="booking-description"[\s\S]+?<\/dialog>/)?.[0];
 assert.ok(bookingDialog, 'O diálogo de agendamento deve ter título e descrição.');
 assert.match(bookingDialog, /<button [^>]*data-booking-whatsapp/);
@@ -137,4 +138,4 @@ assert.match(headers['Content-Security-Policy'], /frame-ancestors 'none'/);
 assert.match(headers['Content-Security-Policy'], /form-action 'none'/);
 assert.doesNotMatch(headers['Content-Security-Policy'], /unsafe-inline|unsafe-eval/);
 
-console.log('Artefato verificado: 7 rotas, 1 URL indexável, diálogo sem links externos e 3 destinos sem JavaScript, mapa, metadados, verificação Google, 3 formatos de ícone e cabeçalhos declarados.');
+console.log('Artefato verificado: 7 rotas, 1 URL indexável, diálogo sem links externos e 4 links de agendamento sem JavaScript, mapa, metadados, verificação Google, 3 formatos de ícone e cabeçalhos declarados.');

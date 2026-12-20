@@ -14,7 +14,7 @@ export function Home() {
           <h1 id="hero-heading">Psiquiatria em<br className="hero-break" /> <em>Campinas.</em></h1>
           <p className="hero-summary">Consulta para adultos no Espaço Núr, no Parque Taquaral, ou online por videochamada.</p>
           <div className="hero-actions">
-            <BookingAction>Consultar horários</BookingAction>
+            <BookingAction mode="inPerson">Ver horários em Campinas</BookingAction>
             <a className="quiet-link" href="#diferenciais">Como é a consulta <Icon name="down" /></a>
           </div>
           <div className="hero-identity">
