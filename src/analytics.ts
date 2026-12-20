@@ -13,6 +13,10 @@ const publicOrigin = location.origin === site.origin;
 export const measurementId =
   publicOrigin && configuredId && /^G-[A-Z0-9]{6,20}$/.test(configuredId) ? configuredId : null;
 
+// The production destination is deliberately pinned. Preview builds cannot activate it.
+export const adsId = publicOrigin && import.meta.env.PROD ? 'AW-18627031589' : null;
+export type Measurement = { analytics: boolean; ads: boolean };
+
 const channels = {
   google: ['cpc', 'organic'],
   bing: ['cpc', 'organic'],
@@ -32,14 +36,15 @@ const bookingEvents = {
   doctoralia: 'booking_doctoralia_click',
   whatsapp: 'booking_whatsapp_click',
 } as const;
-let active = false;
+let active: Measurement | null = null;
+let analyticsEnabled = false;
 
 function gtag(..._command: unknown[]) {
   (window.dataLayer ??= []).push(arguments);
 }
 
 export function trackBookingClick(channel: keyof typeof bookingEvents) {
-  if (!active || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
+  if (!analyticsEnabled || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
   gtag('event', bookingEvents[channel], { ...pageFields, send_to: measurementId });
 }
 
@@ -56,66 +61,110 @@ function campaignFields() {
   };
 }
 
-export function beginMeasurement(id: string) {
-  if (active || location.pathname !== '/' || !document.querySelector('[data-home]')) return;
+function adsReferrerAllowed() {
+  // The base measurement can transmit a normalized referrer despite page_referrer.
+  // Do not start it for a referrer that could reveal a portal, a diagnosis or a referral.
+  if (!document.referrer) return true;
+  try {
+    const referral = new URL(document.referrer);
+    return referral.protocol === 'https:' && !referral.username && !referral.password &&
+      !referral.search && !referral.hash && referral.pathname === '/' &&
+      new Set([site.origin, 'https://www.google.com', 'https://www.google.com.br']).has(referral.origin);
+  } catch {
+    return false;
+  }
+}
 
-  const campaign = campaignFields();
-  const hash = sectionHashes.has(location.hash) ? location.hash : '';
+function clearCookies(analytics: boolean, ads: boolean) {
+  try {
+    for (const cookie of document.cookie.split(';')) {
+      const name = cookie.split('=')[0].trim();
+      if ((!analytics && /^_ga(?:_[A-Z0-9]+)?$/.test(name)) ||
+          (!ads && /^_(?:gcl|gac)_/.test(name))) {
+        const expired = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+        document.cookie = expired;
+        document.cookie = expired + '; Domain=' + location.hostname;
+      }
+    }
+  } catch {
+    // Cookie access can be blocked by browser policy.
+  }
+}
+
+export function applyMeasurement(choices: Measurement, canReload: boolean) {
+  // Neither destination should receive article, condition, form or booking URL context.
+  const eligible = location.pathname === '/' && !!document.querySelector('[data-home]');
+  const next = {
+    analytics: eligible && !!measurementId && choices.analytics,
+    // Explicit Google Ads opt-in is independent of the prior Analytics preference.
+    ads: eligible && !!adsId && choices.ads && adsReferrerAllowed(),
+  };
+
+  clearCookies(choices.analytics, choices.ads);
+  if (active) {
+    if (active.analytics === next.analytics && active.ads === next.ads) return;
+    analyticsEnabled = false;
+    for (const id of [measurementId, adsId]) {
+      if (id) window[`ga-disable-${id}`] = true;
+    }
+    // Do not emit a consent-mode ping on withdrawal. Discard the runtime and all
+    // listeners; the next document starts only the destinations still permitted.
+    if (canReload) location.reload();
+    else window.stop();
+    return;
+  }
+  if (!next.analytics && !next.ads) return;
+
+  const campaign = next.analytics ? campaignFields() : {};
+  const hash = !next.ads && sectionHashes.has(location.hash) ? location.hash : '';
   if (location.search || location.hash !== hash) {
     history.replaceState(history.state, '', '/' + hash);
   }
 
-  active = true;
-  window[`ga-disable-${id}`] = false;
-  const advertisingDenied = {
+  active = next;
+  analyticsEnabled = next.analytics;
+  const consent = {
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
+    analytics_storage: 'denied',
   };
-
   const tagSettings = {
-    send_page_view: false,
     ads_data_redaction: true,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
+    allow_linker: false,
     cookie_domain: 'none',
     cookie_expires: 90 * 24 * 60 * 60,
     cookie_flags: 'SameSite=Lax;Secure',
     cookie_update: false,
     ...pageFields,
-    ...campaign,
   };
 
-  gtag('consent', 'default', { ...advertisingDenied, analytics_storage: 'denied' });
-  gtag('consent', 'update', { ...advertisingDenied, analytics_storage: 'granted' });
+  gtag('consent', 'default', consent);
+  gtag('consent', 'update', {
+    ...consent,
+    ad_storage: next.ads ? 'granted' : 'denied',
+    analytics_storage: next.analytics ? 'granted' : 'denied',
+  });
   gtag('set', tagSettings);
   gtag('js', new Date());
-  gtag('config', id, tagSettings);
-  gtag('event', 'page_view', { ...pageFields, send_to: id });
+  if (next.analytics && measurementId) {
+    window[`ga-disable-${measurementId}`] = false;
+    gtag('config', measurementId, { ...tagSettings, ...campaign, send_page_view: false });
+    gtag('event', 'page_view', { ...pageFields, send_to: measurementId });
+  }
+  if (next.ads && adsId) {
+    window[`ga-disable-${adsId}`] = false;
+    // Base tag only. No conversion, tag grouping, captured forms or user data.
+    gtag('config', adsId, { ...tagSettings, restricted_data_processing: true, user_data: {} });
+  }
 
+  const loaderId = next.analytics && measurementId ? measurementId : adsId;
+  if (!loaderId) return;
   const script = document.createElement('script');
   script.async = true;
   script.referrerPolicy = 'no-referrer';
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(loaderId);
   document.head.append(script);
-}
-
-export function stopMeasurement(id: string | null) {
-  if (id) window[`ga-disable-${id}`] = true;
-
-  try {
-    for (const cookie of document.cookie.split(';')) {
-      const name = cookie.split('=')[0].trim();
-      if (/^_ga(?:_[A-Z0-9]+)?$/.test(name)) {
-        const expired = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
-        document.cookie = expired;
-        // Earlier tag builds could create cookies with a Domain attribute.
-        document.cookie = expired + '; Domain=' + location.hostname;
-      }
-    }
-  } catch {
-    // The browser may deny access to cookies in restricted contexts.
-  }
-
-  return active;
 }

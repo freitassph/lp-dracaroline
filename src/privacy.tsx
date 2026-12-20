@@ -7,13 +7,13 @@ export function PrivacyControls() {
         <div className="cookie-message">
           <Icon name="shield" />
           <div>
-            <h2 id="cookie-title">Cookies de análise</h2>
-            <p>Você decide se este site pode contar visitas e cliques nas opções de agendamento.</p>
+            <h2 id="cookie-title">Privacidade e medição</h2>
+            <p>Você decide se autoriza a medição de audiência. A medição de anúncios é opcional e pode ser escolhida separadamente nas preferências.</p>
           </div>
         </div>
         <div className="cookie-actions">
           <button type="button" className="action" data-cookie-reject>Recusar</button>
-          <button type="button" className="action" data-cookie-accept>Permitir</button>
+          <button type="button" className="action" data-cookie-accept>Só audiência</button>
           <button type="button" className="text-button" data-open-privacy>Preferências</button>
         </div>
       </aside>
@@ -32,6 +32,10 @@ export function PrivacyControls() {
           <label className="preference-row">
             <span><strong>Medição de audiência</strong><small>Conta visitas, categorias de origem e cliques no WhatsApp ou Doctoralia.</small></span>
             <input type="checkbox" data-cookie-option />
+          </label>
+          <label className="preference-row" hidden>
+            <span><strong>Medição de anúncios do Google</strong><small>Mede visitas à página inicial. Não envia formulários, cliques de agendamento nem dados de atendimento para o Google Ads.</small></span>
+            <input type="checkbox" data-ads-option />
           </label>
           <p className="privacy-feedback" role="status" data-privacy-feedback hidden />
         </div>
