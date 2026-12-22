@@ -50,15 +50,14 @@ export function PrivacyPage() {
       <section id="cookies">
         <h2>Preferências de cookies</h2>
         <p>Sua escolha fica neste navegador por até 180 dias sob a chave <code>caroline-privacidade</code>. Ela guarda a opção escolhida, a versão e a validade. Você pode abrir as preferências para mudar sua decisão a qualquer momento.</p>
-        <p>Quando você autoriza a medição de audiência, o Google Analytics pode contar visitas à página inicial, categorias de origem e cliques nas opções WhatsApp e Doctoralia, além de informações técnicas do acesso. A medição pode usar o cookie <code>_ga</code> e um cookie específico da propriedade, configurados para até 90 dias. Você pode revogar a autorização aqui ou no rodapé.</p>
+        <p>Quando você autoriza a medição de audiência, o Google Analytics pode contar visitas à página inicial, categorias de origem e cliques para abrir o WhatsApp, além de informações técnicas do acesso. A medição pode usar o cookie <code>_ga</code> e um cookie específico da propriedade, configurados para até 90 dias. Você pode revogar a autorização aqui ou no rodapé.</p>
         <p>A medição de cliques registra a opção escolhida. Informações da consulta, mensagens e endereços dos links ficam fora desses eventos. A página não carrega pixel da Meta.</p>
-        <p>Se você autorizar separadamente a medição de anúncios, o Google Ads poderá receber dados técnicos de visita à página inicial e usar cookies próprios de medição. Não enviamos ao Google Ads formulários, cliques para agendamento, dados de atendimento nem informações fornecidas a WhatsApp ou Doctoralia. A medição não cria públicos de remarketing nem personaliza anúncios. Você pode retirar a autorização nas preferências a qualquer momento.</p>
+        <p>Se você autorizar separadamente a medição de anúncios, o Google Ads poderá receber dados técnicos de visita à página inicial e usar cookies próprios de medição. Não enviamos ao Google Ads formulários, cliques para agendamento, dados de atendimento nem informações fornecidas ao WhatsApp. A medição não cria públicos de remarketing nem personaliza anúncios. Você pode retirar a autorização nas preferências a qualquer momento.</p>
         <button className="action action--secondary enhanced" data-open-privacy type="button">Abrir preferências de cookies</button>
       </section>
       <section>
         <h2>Contato e serviços de terceiros</h2>
-        <p>Ao seguir para o WhatsApp, você passa a usar um serviço com política própria. O texto inicial é editável. Se você enviar uma mensagem, o consultório usa o número e o conteúdo enviado para responder ao pedido administrativo e cumprir obrigações aplicáveis. Evite enviar exames, laudos, documentos ou informações clínicas no primeiro contato.</p>
-        <p>Ao abrir o perfil na Doctoralia, você passa a usar a plataforma, que tem política de privacidade própria. Este site não envia dados de agendamento à Doctoralia.</p>
+        <p>Ao seguir para o WhatsApp, você passa a usar um serviço com política própria. A mensagem sugerida pode mencionar a modalidade e como você chegou ao site, como Google ou Instagram. O navegador prepara esse texto ao abrir o WhatsApp, sem incluir identificadores de anúncios ou termos de busca. Você pode editar o texto antes de enviar. Se você enviar uma mensagem, o consultório usa o número e o conteúdo enviado para responder ao pedido administrativo e cumprir obrigações aplicáveis. Evite enviar exames, laudos, documentos ou informações clínicas no primeiro contato.</p>
         <p>Hospedagem, contato e eventual análise de audiência usam fornecedores que podem processar informações em outros países. Os dados são mantidos durante o tempo necessário às finalidades e aos prazos aplicáveis. Consulte o canal abaixo para informações sobre os prazos e as operações que se aplicam ao seu caso.</p>
       </section>
       <section>
@@ -79,7 +78,7 @@ export function TermsPage() {
       </section>
       <section>
         <h2>Contato e agendamento</h2>
-        <p>Você pode falar com a secretária pelo WhatsApp ou consultar horários no perfil da Dra. Caroline na Doctoralia. Pelo WhatsApp, aguarde a confirmação do horário e das condições pelo consultório. Pela Doctoralia, siga as orientações da plataforma para marcar, remarcar ou cancelar uma consulta.</p>
+        <p>Escolha a consulta presencial em Campinas ou a consulta online e envie sua solicitação pelo WhatsApp. A secretária confirma o horário e as condições da consulta. Para remarcar ou cancelar, fale com o consultório pelo mesmo canal.</p>
       </section>
       <section>
         <h2>Consulta remota</h2>

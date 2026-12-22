@@ -1,6 +1,6 @@
 import { setupPrivacy } from './consent';
 import { trackBookingClick } from './analytics';
-import { bookingDescriptions, contactLinks, doctoraliaProfile, type BookingMode } from './site';
+import { bookingSource, bookingUrl } from './site';
 
 function setupMenu() {
   const menu = document.querySelector<HTMLDialogElement>('#site-menu');
@@ -28,59 +28,17 @@ function setupMenu() {
 }
 
 function setupBooking() {
-  const dialog = document.querySelector<HTMLDialogElement>('#booking-dialog');
-  const description = dialog?.querySelector('#booking-description');
-  const whatsapp = dialog?.querySelector<HTMLButtonElement>('[data-booking-whatsapp]');
-  const doctoralia = dialog?.querySelector<HTMLButtonElement>('[data-booking-doctoralia]');
-  if (!dialog || !description || !whatsapp || !doctoralia) return;
-
-  let mode: BookingMode = 'general';
-  const menu = document.querySelector<HTMLDialogElement>('#site-menu');
-  const menuToggle = document.querySelector<HTMLButtonElement>('[data-open-menu]');
-  for (const opener of document.querySelectorAll<HTMLButtonElement>('[data-booking-mode]')) {
-    opener.addEventListener('click', () => {
-      if (dialog.open) return;
-      const requestedMode = opener.dataset.bookingMode;
-      mode = requestedMode === 'inPerson' || requestedMode === 'online' ? requestedMode : 'general';
-      description.textContent = bookingDescriptions[mode];
-
-      if (menu?.open && menu.contains(opener)) {
-        menu.close();
-        menuToggle?.focus({ preventScroll: true });
-      } else {
-        opener.focus({ preventScroll: true });
-      }
-      dialog.showModal();
+  // Read once before consent processing removes query parameters from the address bar.
+  const source = bookingSource(location.search, document.referrer);
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-booking-mode]')) {
+    const mode = button.dataset.bookingMode;
+    if (mode !== 'inPerson' && mode !== 'online') continue;
+    const url = bookingUrl(mode, source);
+    button.addEventListener('click', () => {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      trackBookingClick();
     });
   }
-
-  // Keep booking destinations out of link-click auto collection.
-  whatsapp.addEventListener('click', () => {
-    window.open(contactLinks[mode], '_blank', 'noopener,noreferrer');
-    trackBookingClick('whatsapp');
-  });
-  doctoralia.addEventListener('click', () => {
-    window.open(doctoraliaProfile, '_blank', 'noopener,noreferrer');
-    trackBookingClick('doctoralia');
-  });
-
-  let startedOnBackdrop = false;
-  dialog.addEventListener('pointerdown', event => { startedOnBackdrop = event.target === dialog; });
-  dialog.addEventListener('click', event => {
-    if (startedOnBackdrop && event.target === dialog) dialog.close();
-    startedOnBackdrop = false;
-  });
-
-  const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button, a[href]'));
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const focusedIndex = controls.findIndex(control => control === document.activeElement);
-    const nextIndex = event.shiftKey
-      ? (focusedIndex > 0 ? focusedIndex - 1 : controls.length - 1)
-      : (focusedIndex + 1) % controls.length;
-    event.preventDefault();
-    controls[nextIndex]?.focus();
-  });
   document.documentElement.dataset.bookingReady = 'true';
 }
 
@@ -97,13 +55,13 @@ function setupMotion() {
   document.querySelectorAll('[data-reveal], .areas').forEach(target => viewport.observe(target));
 }
 
+setupBooking();
 if ('HTMLDialogElement' in window && typeof HTMLDialogElement.prototype.showModal === 'function') {
   for (const button of document.querySelectorAll('dialog [data-close-dialog]')) {
     button.addEventListener('click', () => button.closest('dialog')?.close());
   }
 
   setupMenu();
-  setupBooking();
   document.documentElement.dataset.siteReady = 'true';
   setupPrivacy();
 }

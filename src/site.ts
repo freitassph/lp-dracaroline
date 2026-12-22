@@ -23,22 +23,46 @@ export const site = {
 } as const;
 
 const whatsappBase = `https://wa.me/${site.phone}`;
-export type BookingMode = 'general' | 'inPerson' | 'online';
-
-export const bookingDescriptions: Record<BookingMode, string> = {
-  general: 'Consulta presencial em Campinas ou online.',
-  inPerson: 'Consulta presencial no Espaço Núr, em Campinas (SP).',
-  online: 'Consulta online por videochamada.',
+export type BookingMode = 'inPerson' | 'online';
+const introductions = {
+  site: 'Vim pelo site da Dra. Caroline.',
+  googleAds: 'Vi o anúncio da Dra. Caroline no Google.',
+  google: 'Encontrei o site da Dra. Caroline pelo Google.',
+  instagram: 'Conheci a Dra. Caroline pelo Instagram.',
 };
+type Source = keyof typeof introductions;
 
-export const doctoraliaProfile = 'https://www.doctoralia.com.br/perfil/caroline-aires-henrique-de-santana';
+// Only a fixed phrase leaves the page. Never interpolate an incoming URL, term or click ID.
+export function bookingSource(search: string, referrer: string): Source {
+  const params = new URLSearchParams(search);
+  const sources = params.getAll('utm_source');
+  const media = params.getAll('utm_medium');
+  if (sources.length > 1 || media.length > 1) return 'site';
+  const source = sources[0]?.toLowerCase();
+  const medium = media[0]?.toLowerCase();
+  const googleClick = ['gclid', 'gbraid', 'wbraid'].some(key => !!params.get(key)?.trim());
+  if (googleClick && (params.has('fbclid') || (source && source !== 'google') || (medium && medium !== 'cpc'))) return 'site';
+  if (googleClick || (source === 'google' && medium === 'cpc' && !params.has('fbclid'))) return 'googleAds';
+  if (source === 'google' && (!medium || medium === 'organic') && !params.has('fbclid')) return 'google';
+  if (source === 'instagram' && (!medium || medium === 'social' || medium === 'paid_social')) return 'instagram';
+  if (sources.length || media.length || !referrer) return 'site';
+  try {
+    const { origin } = new URL(referrer);
+    if (['https://instagram.com', 'https://www.instagram.com', 'https://l.instagram.com'].includes(origin)) return 'instagram';
+    if (!params.has('fbclid') && ['https://www.google.com', 'https://www.google.com.br'].includes(origin)) return 'google';
+  } catch { /* Unrecognized referral. */ }
+  return 'site';
+}
 
-export const contactLinks = {
-  general: whatsappBase + '?text=' + encodeURIComponent('Olá! Gostaria de agendar uma consulta com a Dra. Caroline em Campinas ou online. Quais horários estão disponíveis?'),
-  inPerson: whatsappBase + '?text=' + encodeURIComponent('Olá! Gostaria de agendar uma consulta presencial com a Dra. Caroline no Espaço Núr, em Campinas. Quais dias e horários estão disponíveis?'),
-  online: whatsappBase + '?text=' + encodeURIComponent('Olá! Gostaria de agendar uma consulta online com a Dra. Caroline. Quais horários estão disponíveis e como recebo o link da videochamada?'),
-  privacy: whatsappBase,
-};
+export function bookingUrl(mode: BookingMode, source: Source = 'site') {
+  const request = mode === 'inPerson'
+    ? 'Gostaria de agendar uma consulta presencial no Espaço Núr, em Campinas. Quais são os valores e horários disponíveis?'
+    : 'Gostaria de agendar uma consulta online. Como funciona a videochamada e quais são os valores e horários disponíveis?';
+  return whatsappBase + '?text=' + encodeURIComponent('Olá! ' + introductions[source] + ' ' + request);
+}
+
+export const contactLinks = { privacy: whatsappBase };
+
 const { name, street, neighborhood, city, region, postalCode } = site.office;
 export const mapsRoute = 'https://www.google.com/maps/dir/?api=1&destination=' +
   encodeURIComponent(`${name}, ${street}, ${neighborhood}, ${city} - ${region}, ${postalCode}`);

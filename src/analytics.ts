@@ -32,10 +32,6 @@ const pageFields = {
   page_title: 'Página inicial',
   page_referrer: '',
 };
-const bookingEvents = {
-  doctoralia: 'booking_doctoralia_click',
-  whatsapp: 'booking_whatsapp_click',
-} as const;
 let active: Measurement | null = null;
 let analyticsEnabled = false;
 
@@ -43,9 +39,9 @@ function gtag(..._command: unknown[]) {
   (window.dataLayer ??= []).push(arguments);
 }
 
-export function trackBookingClick(channel: keyof typeof bookingEvents) {
+export function trackBookingClick() {
   if (!analyticsEnabled || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
-  gtag('event', bookingEvents[channel], { ...pageFields, send_to: measurementId });
+  gtag('event', 'booking_whatsapp_click', { ...pageFields, send_to: measurementId });
 }
 
 function campaignFields() {

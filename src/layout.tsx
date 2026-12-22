@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { FreitasLabCredit } from '../components/FreitasLabCredit';
 import { Icon, Monogram } from './icons';
 import { PrivacyControls } from './privacy';
-import { contactLinks, credentials, menuItems, site, type BookingMode } from './site';
+import { bookingUrl, credentials, menuItems, site, type BookingMode } from './site';
 
 export function Brand({ href = '/#inicio' }: { href?: string }) {
   return (
@@ -29,20 +29,13 @@ export function Action({ children, href, variant = 'primary', icon = 'diagonal',
   );
 }
 
-export function BookingAction({ children, mode = 'general', variant = 'primary', icon = 'diagonal', className = '' }: {
-  children: ReactNode;
-  mode?: BookingMode;
-  variant?: 'primary' | 'light';
-  icon?: 'diagonal' | 'chat';
-  className?: string;
-}) {
-  const contact = mode !== 'general';
+export function BookingAction({ children, mode }: { children: ReactNode; mode: BookingMode }) {
   return (
     <>
-      <button type="button" className={`action action--${variant} booking-action ${className}`} data-booking-mode={mode} aria-haspopup="dialog" aria-controls="booking-dialog">
-        {children}<Icon name={icon} />
+      <button type="button" className="action action--primary booking-action" data-booking-mode={mode}>
+        {children}<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
       </button>
-      <Action href={contact ? contactLinks[mode] : '#contato'} variant={variant} icon={icon} className={`booking-fallback ${className}`} external={contact}>
+      <Action href={bookingUrl(mode)} icon="chat" className="booking-fallback" external>
         {children}
       </Action>
     </>
@@ -60,7 +53,7 @@ export function Header({ home }: { home: boolean }) {
           <nav className="desktop-nav" aria-label="Navegação principal">
             {menuItems.map(({ label, href }) => <a href={prefix + href} key={href}>{label}</a>)}
           </nav>
-          {home ? <BookingAction className="header-action">Agendamento</BookingAction> : <Action className="header-action" href="/#contato">Agendamento</Action>}
+          <Action className="header-action" href={prefix + '#contato'}>Agendamento</Action>
           <button type="button" className="menu-toggle icon-button enhanced" data-open-menu aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="site-menu">
             <Icon name="menu" />
           </button>
@@ -79,7 +72,7 @@ export function Header({ home }: { home: boolean }) {
             {menuItems.map(({ label, href }) => <a href={prefix + href} key={href}>{label}<Icon name="diagonal" /></a>)}
           </nav>
           <div className="menu-bottom">
-            {home ? <BookingAction variant="light" icon="chat">Consultar horários</BookingAction> : <Action href="/#contato" variant="light" icon="chat">Consultar horários</Action>}
+            <Action href={prefix + '#contato'} variant="light" icon="chat">Consultar horários</Action>
             <p>Consultas particulares em Campinas e online</p>
             <p>{credentials}</p>
           </div>

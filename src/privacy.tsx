@@ -30,7 +30,7 @@ export function PrivacyControls() {
             <span>Ativo</span>
           </div>
           <label className="preference-row">
-            <span><strong>Medição de audiência</strong><small>Conta visitas, categorias de origem e cliques no WhatsApp ou Doctoralia.</small></span>
+            <span><strong>Medição de audiência</strong><small>Conta visitas, categorias de origem e cliques para abrir o WhatsApp.</small></span>
             <input type="checkbox" data-cookie-option />
           </label>
           <label className="preference-row" hidden>

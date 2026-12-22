@@ -1,9 +1,7 @@
 import { ContourArt, Icon, Monogram } from './icons';
-import { Action, BookingAction, Layout } from './layout';
+import { BookingAction, Layout } from './layout';
 import { articles } from './content';
-import { bookingDescriptions, credentials, doctoraliaProfile, mapsRoute, site } from './site';
-
-const doctoraliaDirections = 'No Doctoralia, selecione Espaço Núr para Campinas ou Teleconsulta para atendimento online.';
+import { credentials, mapsRoute, site } from './site';
 
 export function Home() {
   return (
@@ -14,7 +12,7 @@ export function Home() {
           <h1 id="hero-heading">Psiquiatria em<br className="hero-break" /> <em>Campinas.</em></h1>
           <p className="hero-summary">Consulta para adultos no Espaço Núr, no Parque Taquaral, ou online por videochamada.</p>
           <div className="hero-actions">
-            <BookingAction mode="inPerson">Ver horários em Campinas</BookingAction>
+            <BookingAction mode="inPerson">Agendar em Campinas pelo WhatsApp</BookingAction>
             <a className="quiet-link" href="#diferenciais">Como é a consulta <Icon name="down" /></a>
           </div>
           <div className="hero-identity">
@@ -54,7 +52,6 @@ export function Home() {
       <Contact />
       <Readings />
       <Questions />
-      <BookingDialog />
     </Layout>
   );
 }
@@ -123,7 +120,7 @@ function Contact() {
         <div className="contact-intro" data-reveal>
           <p className="eyebrow"><span /> Agendamento</p>
           <h2 id="contact-heading">Escolha como quer <em>ser atendido.</em></h2>
-          <p>Consulte horários do atendimento particular com a secretária ou pelo Doctoralia.</p>
+          <p>Escolha a modalidade para falar com a secretária pelo WhatsApp. Você pode editar a mensagem antes de enviar. Aguarde a confirmação do horário pelo consultório.</p>
         </div>
         <div className="contact-grid">
           <article className="contact-option" id="presencial" tabIndex={-1}>
@@ -133,7 +130,7 @@ function Contact() {
               <address><strong>{office.name}</strong><br />{office.street}<br />{office.neighborhood}, {office.city} – {office.region}<br />CEP {office.postalCode}</address>
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
-            <BookingAction mode="inPerson" icon="chat">Agendar em Campinas</BookingAction>
+            <BookingAction mode="inPerson">Agendar presencial pelo WhatsApp</BookingAction>
           </article>
           <article className="contact-option" id="online" tabIndex={-1}>
             <div className="contact-icon"><Icon name="video" /></div>
@@ -142,39 +139,12 @@ function Contact() {
               <p>Converse por vídeo de um lugar reservado. Depois de combinar a data e o horário, você recebe as instruções de acesso à consulta.</p>
               <a className="quiet-link" href="/leituras/consulta-psiquiatrica-online">Como se preparar para a consulta online <Icon name="diagonal" /></a>
             </div>
-            <BookingAction mode="online" icon="chat">Agendar consulta online</BookingAction>
+            <BookingAction mode="online">Agendar online pelo WhatsApp</BookingAction>
           </article>
         </div>
         <p className="contact-note"><Icon name="shield" /> O WhatsApp {site.phoneLabel} é para informações e horários. Reserve os detalhes da sua saúde para a consulta.</p>
-        <div className="booking-fallback doctoralia-fallback">
-          <Action href={doctoraliaProfile} variant="secondary" external>Agendar pelo Doctoralia</Action>
-          <p>{doctoraliaDirections}</p>
-        </div>
       </div>
     </section>
-  );
-}
-
-function BookingDialog() {
-  return (
-    <dialog id="booking-dialog" className="booking-dialog" aria-labelledby="booking-title" aria-describedby="booking-description">
-      <div className="booking-dialog-inner">
-        <div className="booking-heading">
-          <h2 id="booking-title">Como quer agendar?</h2>
-          <button type="button" className="icon-button" data-close-dialog aria-label="Fechar agendamento" autoFocus><Icon name="close" /></button>
-        </div>
-        <p id="booking-description">{bookingDescriptions.general}</p>
-        <div className="booking-options">
-          <button type="button" className="action action--primary" data-booking-whatsapp>
-            Falar com a secretária<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
-          </button>
-          <button type="button" className="action action--secondary" data-booking-doctoralia>
-            Agendar pelo Doctoralia<Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span>
-          </button>
-        </div>
-        <p>{doctoraliaDirections}</p>
-      </div>
-    </dialog>
   );
 }
 
@@ -203,7 +173,7 @@ function Readings() {
 
 const questions = [
   { question: 'Onde fica o consultório em Campinas?', answer: `O atendimento presencial acontece no ${site.office.name}, na ${site.office.street}, ${site.office.neighborhood}, em Campinas (SP), CEP ${site.office.postalCode}.` },
-  { question: 'Como consultar horários em Campinas?', answer: 'No Doctoralia, escolha Espaço Núr. Se preferir o WhatsApp, a secretária confirma a disponibilidade e orienta sobre as condições da consulta.' },
+  { question: 'Como consultar horários em Campinas?', answer: 'Escolha a opção presencial em Campinas e envie a mensagem pelo WhatsApp. A secretária informa os valores e os horários disponíveis no Espaço Núr.' },
   { question: 'Como funciona a consulta online?', answer: 'O atendimento acontece por videochamada. Após confirmar o horário, a equipe envia as orientações de acesso. A médica avalia se a modalidade online é adequada e orienta quando o presencial for necessário.' },
   { question: 'O atendimento é particular ou por convênio?', answer: 'O atendimento é particular. O consultório informa as condições antes de confirmar o horário. Para saber se o seu plano oferece reembolso, consulte a operadora.' },
   { question: 'Preciso ter um diagnóstico para marcar?', answer: 'Você pode procurar uma avaliação mesmo sem diagnóstico. Na consulta, pode contar o que tem chamado sua atenção e trazer suas dúvidas.' },

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { bookingSource, bookingUrl } from '../src/site.ts';
 import { readFile, readdir } from 'node:fs/promises';
 
 const outDir = new URL('../dist/', import.meta.url);
@@ -24,7 +25,7 @@ assert.match(home, /class="hero-summary">Consulta para adultos.+Parque Taquaral.
 assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
 assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
 assert.match(home, /Como consultar horários em Campinas\?/);
-assert.match(home, /class="hero-actions"><button[^>]*data-booking-mode="inPerson"[^>]*>Ver horários em Campinas/);
+assert.match(home, /class="hero-actions"><button[^>]*data-booking-mode="inPerson"[^>]*>Agendar em Campinas pelo WhatsApp/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
@@ -73,17 +74,35 @@ assert.equal(texts.length, 3, 'Dois links presenciais (abertura e contato) e um 
 assert.equal(texts[0], texts[1]);
 assert.match(texts[0], /presencial.+Espaço Núr.+Campinas/);
 assert.match(texts[2], /consulta online.+videochamada/);
-const bookingDialog = home.match(/<dialog id="booking-dialog"[^>]+aria-labelledby="booking-title"[^>]+aria-describedby="booking-description"[\s\S]+?<\/dialog>/)?.[0];
-assert.ok(bookingDialog, 'O diálogo de agendamento deve ter título e descrição.');
-assert.match(bookingDialog, /<button [^>]*data-booking-whatsapp/);
-assert.match(bookingDialog, /<button [^>]*data-booking-doctoralia/);
-assert.doesNotMatch(bookingDialog, /<a\b|\bhref=/, 'O diálogo não expõe destinos como links para a medição automática.');
-const doctoralia = 'https://www.doctoralia.com.br/perfil/caroline-aires-henrique-de-santana';
-const doctoraliaLinks = Array.from(home.matchAll(/<a[^>]+href="([^"]*doctoralia\.com\.br[^"]*)"[^>]*>/g));
-assert.equal(doctoraliaLinks.length, 1, 'O link direto do perfil precisa estar no fluxo sem JavaScript.');
-for (const [link, href] of doctoraliaLinks) {
-  assert.equal(href, doctoralia);
-  assert.match(link, /target="_blank" rel="noopener noreferrer"/);
+assert.doesNotMatch([...documents.values()].join(''), /doctoralia|booking-dialog/i);
+assert.equal(home.match(/data-booking-mode=/g)?.length, 3);
+assert.match(home, /id="presencial"[^]*?data-booking-mode="inPerson">Agendar presencial pelo WhatsApp/);
+assert.match(home, /id="online"[^]*?data-booking-mode="online">Agendar online pelo WhatsApp/);
+assert.match(home, /header-action[^>]+href="#contato"/);
+assert.match(home, /Aguarde a confirmação do horário/);
+for (const [search, referrer, source, phrase] of [
+  ['', '', 'site', 'Vim pelo site'],
+  ['?utm_source=google&utm_medium=cpc&utm_term=PRIVATE', '', 'googleAds', 'anúncio'],
+  ['?gclid=PRIVATE', '', 'googleAds', 'anúncio'],
+  ['?utm_source=google&utm_medium=organic', '', 'google', 'pelo Google'],
+  ['', 'https://www.google.com.br/search?q=PRIVATE', 'google', 'pelo Google'],
+  ['', 'https://l.instagram.com/', 'instagram', 'Instagram'],
+  ['?utm_source=instagram&utm_medium=social', '', 'instagram', 'Instagram'],
+  ['?gclid=PRIVATE&utm_source=instagram', '', 'site', 'Vim pelo site'],
+  ['?utm_source=google&utm_source=instagram&utm_medium=cpc', '', 'site', 'Vim pelo site'],
+  ['', 'https://www.google.com.invalid/', 'site', 'Vim pelo site'],
+  ['?utm_source=PRIVATE', '', 'site', 'Vim pelo site'],
+]) {
+  assert.equal(bookingSource(search, referrer), source);
+  for (const mode of ['inPerson', 'online']) {
+    const url = new URL(bookingUrl(mode, source));
+    assert.equal(url.origin + url.pathname, 'https://wa.me/5519990143494');
+    assert.deepEqual([...url.searchParams.keys()], ['text']);
+    const text = url.searchParams.get('text');
+    assert.ok(text.includes(phrase) && text.includes('valores e horários'));
+    assert.match(text, mode === 'online' ? /consulta online/ : /presencial.+Campinas/);
+    assert.doesNotMatch(text, /PRIVATE|utm_|gclid|https:/);
+  }
 }
 assert.match(home, /href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&amp;destination=Espa%C3%A7o%20N%C3%BAr/);
 
@@ -138,4 +157,4 @@ assert.match(headers['Content-Security-Policy'], /frame-ancestors 'none'/);
 assert.match(headers['Content-Security-Policy'], /form-action 'none'/);
 assert.doesNotMatch(headers['Content-Security-Policy'], /unsafe-inline|unsafe-eval/);
 
-console.log('Artefato verificado: 7 rotas, 1 URL indexável, diálogo sem links externos e 4 links de agendamento sem JavaScript, mapa, metadados, verificação Google, 3 formatos de ícone e cabeçalhos declarados.');
+console.log('Artefato verificado em 7 rotas, WhatsApp direto por modalidade, origens, mapa, metadados, ícones e cabeçalhos.');
