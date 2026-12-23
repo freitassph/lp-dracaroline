@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { campaignFields } from '../src/attribution.ts';
+import { bookingSource, bookingUrl } from '../src/site.ts';
+
+const paid = { campaign_source: 'google', campaign_medium: 'cpc' };
+const prefix = '?utm_source=google&utm_medium=cpc';
+const cases = [
+  ['', {}],
+  ['?gclid=PRIVATE', paid],
+  ['?gbraid=PRIVATE', paid],
+  ['?wbraid=PRIVATE', paid],
+  ['?gclid=', {}],
+  ['?utm_campaign=p01', {}],
+  [prefix, paid],
+  [prefix + '&utm_campaign=PRIVATE', paid],
+  [prefix + '&utm_campaign=p01&utm_campaign=p02', paid],
+  [prefix + '&fbclid=PRIVATE', {}],
+  [prefix + '&utm_source=google', {}],
+  [prefix + '&utm_medium=organic', {}],
+  ['?gclid=PRIVATE&utm_source=instagram', {}],
+  ['?utm_source=google&gclid=PRIVATE&utm_medium=organic', {}],
+  ['?utm_source=google&utm_campaign=p01', { campaign_source: 'google', campaign_medium: 'organic' }],
+  ['?utm_source=instagram&utm_medium=paid_social&utm_campaign=p01', { campaign_source: 'instagram', campaign_medium: 'paid_social' }],
+  ['?utm_source=constructor', {}],
+];
+for (const code of ['p01', 'p02']) {
+  const query = prefix + '&utm_campaign=' + code + '&gclid=PRIVATE&utm_term=PRIVATE';
+  cases.push([query, { ...paid, campaign_name: code }]);
+  const url = bookingUrl('inPerson', bookingSource(query, ''));
+  assert.doesNotMatch(url, /PRIVATE|p01|p02|utm_|gclid/);
+}
+for (const [search, expected] of cases) assert.deepEqual(campaignFields(search), expected, search);
+console.log('Atribuição validada em %d cenários.', cases.length);

@@ -1,3 +1,4 @@
+import { campaignFields } from './attribution';
 import { site } from './site';
 
 declare global {
@@ -17,15 +18,6 @@ export const measurementId =
 export const adsId = publicOrigin && import.meta.env.PROD ? 'AW-18627031589' : null;
 export type Measurement = { analytics: boolean; ads: boolean };
 
-const channels = {
-  google: ['cpc', 'organic'],
-  bing: ['cpc', 'organic'],
-  instagram: ['paid_social', 'social'],
-  facebook: ['paid_social', 'social'],
-  chatgpt: ['referral'],
-  perplexity: ['referral'],
-} as const;
-
 const sectionHashes = new Set(['#inicio', '#conteudo', '#sobre', '#tratamentos', '#diferenciais', '#contato', '#presencial', '#online', '#leituras', '#faq']);
 const pageFields = {
   page_location: site.origin + '/',
@@ -42,19 +34,6 @@ function gtag(..._command: unknown[]) {
 export function trackBookingClick() {
   if (!analyticsEnabled || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
   gtag('event', 'booking_whatsapp_click', { ...pageFields, send_to: measurementId });
-}
-
-function campaignFields() {
-  const params = new URLSearchParams(location.search);
-  const source = params.get('utm_source')?.toLowerCase();
-  if (!source || !Object.prototype.hasOwnProperty.call(channels, source)) return {};
-
-  const approvedMedia: readonly string[] = channels[source as keyof typeof channels];
-  const medium = params.get('utm_medium')?.toLowerCase();
-  return {
-    campaign_source: source,
-    campaign_medium: medium && approvedMedia.includes(medium) ? medium : approvedMedia[approvedMedia.length - 1],
-  };
 }
 
 function adsReferrerAllowed() {
@@ -111,7 +90,7 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
   }
   if (!next.analytics && !next.ads) return;
 
-  const campaign = next.analytics ? campaignFields() : {};
+  const campaign = next.analytics ? campaignFields(location.search) : {};
   const hash = !next.ads && sectionHashes.has(location.hash) ? location.hash : '';
   if (location.search || location.hash !== hash) {
     history.replaceState(history.state, '', '/' + hash);

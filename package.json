@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/render.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "check": "tsc --noEmit && npm run build && node scripts/check-dist.mjs"
+    "check": "tsc --noEmit && node scripts/check-attribution.mjs && npm run build && node scripts/check-dist.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

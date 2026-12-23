@@ -1,0 +1,37 @@
+import { bookingSource } from './site.ts';
+
+const channels = {
+  google: ['cpc', 'organic'],
+  bing: ['cpc', 'organic'],
+  instagram: ['paid_social', 'social'],
+  facebook: ['paid_social', 'social'],
+  chatgpt: ['referral'],
+  perplexity: ['referral'],
+} as const;
+
+export function campaignFields(search: string) {
+  const params = new URLSearchParams(search);
+  if (params.getAll('utm_source').length > 1 || params.getAll('utm_medium').length > 1) return {};
+
+  // Read before the URL is scrubbed. No raw click ID or untrusted campaign label leaves the page.
+  if (bookingSource(search, '') === 'googleAds') {
+    const codes = params.getAll('utm_campaign');
+    const code = codes.length === 1 ? codes[0] : null;
+    return {
+      campaign_source: 'google',
+      campaign_medium: 'cpc',
+      ...(code === 'p01' || code === 'p02' ? { campaign_name: code } : {}),
+    };
+  }
+  if (['gclid', 'gbraid', 'wbraid'].some(key => params.get(key)?.trim())) return {};
+  const source = params.get('utm_source')?.toLowerCase();
+  if (source === 'google' && params.has('fbclid')) return {};
+  if (!source || !Object.prototype.hasOwnProperty.call(channels, source)) return {};
+
+  const approvedMedia: readonly string[] = channels[source as keyof typeof channels];
+  const medium = params.get('utm_medium')?.toLowerCase();
+  return {
+    campaign_source: source,
+    campaign_medium: medium && approvedMedia.includes(medium) ? medium : approvedMedia[approvedMedia.length - 1],
+  };
+}
