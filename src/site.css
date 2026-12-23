@@ -173,7 +173,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .hero-content { min-width: 0; padding-bottom: 3px; }
 .hero h1 { font-size: clamp(3.15rem, 6.67vw, 6.6rem); line-height: 1.055; letter-spacing: -.032em; margin: 22px 0 24px; }
 .hero h1 em { white-space: nowrap; }
-.hero-summary { max-width: 30rem; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.62; }
+.hero-summary { max-width: 30rem; text-wrap: balance; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.62; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 19px; margin-top: 27px; }
 .hero-identity { display: flex; align-items: center; gap: 12px; width: fit-content; padding-top: 16px; margin-top: 32px; border-top: 1px solid var(--line); font-size: .8rem; }
 .identity-mark { flex: none; width: 35px; height: 35px; color: var(--accent); }
@@ -195,6 +195,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   animation: trace-frame 1050ms var(--ease-out) both;
 }
 .portrait-plate { position: relative; overflow: hidden; width: 100%; aspect-ratio: .91; border-radius: 5px 44% 5px 5px / 5px 37% 5px 5px; background: #d1a083; }
+.portrait-plate picture { display: block; height: 100%; }
 .portrait-plate img { width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
 .hero-kicker, .hero h1, .hero-summary { animation: enter 670ms var(--ease-out) both; }
 .hero h1 { animation-delay: 45ms; }
@@ -268,6 +269,8 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   .header-action .icon { width: 14px; height: 14px; }
   .menu-toggle { width: 44px; height: 44px; }
   .hero { padding-block: 98px 32px; gap: 21px; }
+  .hero-kicker, .hero h1, .hero-summary, .portrait-plate { animation: none; }
+  .hero-kicker { letter-spacing: .11em; }
   .hero h1 { font-size: clamp(3.35rem, 12vw, 4.2rem); margin-block: 16px; }
   .hero-summary { font-size: .97rem; line-height: 1.55; }
   .hero-actions { gap: 4px 13px; margin-top: 16px; }
@@ -410,6 +413,8 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 @media (max-width: 355px) {
   .site-header .header-action .icon { display: none; }
   .brand { min-width: 0; }
+  .hero-kicker { letter-spacing: .05em; }
+  .hero-kicker > span { display: none; }
   .hero h1 { font-size: 3.02rem; }
   .profile-facts div { grid-template-columns: 1fr; gap: 1px; }
 }

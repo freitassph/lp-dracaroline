@@ -8,12 +8,12 @@ export function Home() {
     <Layout home>
       <section className="hero frame" aria-labelledby="hero-heading">
         <div className="hero-content">
-          <p className="eyebrow hero-kicker"><span /> Consulta psiquiátrica particular</p>
-          <h1 id="hero-heading">Psiquiatria em<br className="hero-break" /> <em>Campinas.</em></h1>
-          <p className="hero-summary">Consulta para adultos no Espaço Núr, no Parque Taquaral, ou online por videochamada.</p>
+          <p className="eyebrow hero-kicker"><span /> Consulta particular para adultos</p>
+          <h1 id="hero-heading">Psiquiatra em<br className="hero-break" /> <em>Campinas.</em></h1>
+          <p className="hero-summary">Atendimento presencial no {site.office.name}, no {site.office.neighborhood}. A recepção informa valores e horários pelo WhatsApp.</p>
           <div className="hero-actions">
             <BookingAction mode="inPerson">Agendar em Campinas pelo WhatsApp</BookingAction>
-            <a className="quiet-link" href="#diferenciais">Como é a consulta <Icon name="down" /></a>
+            <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
           <div className="hero-identity">
             <Monogram className="identity-mark" />
@@ -22,7 +22,10 @@ export function Home() {
         </div>
         <figure className="portrait">
           <div className="portrait-plate">
-            <img src={site.portrait} srcSet="/assets/caroline-aires-640.webp 640w, /assets/caroline-aires-1080.webp 1080w" sizes="(max-width: 760px) 90vw, (max-width: 1100px) 43vw, 562px" width="1080" height="1080" loading="eager" fetchPriority="high" decoding="async" alt="Dra. Caroline Aires" />
+            <picture>
+              <source media="(max-width: 480px)" srcSet="/assets/caroline-aires-640.webp" />
+              <img src={site.portrait} srcSet="/assets/caroline-aires-640.webp 640w, /assets/caroline-aires-1080.webp 1080w" sizes="(max-width: 680px) 90vw, (max-width: 825px) 576px, (max-width: 1440px) 39vw, 562px" width="1080" height="1080" loading="eager" fetchPriority="high" decoding="async" alt="Dra. Caroline Aires" />
+            </picture>
           </div>
         </figure>
       </section>
