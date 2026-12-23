@@ -33,7 +33,7 @@ assert.match(home, /href="#online"[^]*?Consulta online<small>Atendimento por ví
 assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
 assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
 assert.match(home, /Como consultar horários em Campinas\?/);
-assert.match(home, /class="hero-actions"><button[^>]*data-booking-mode="inPerson"[^>]*>Agendar em Campinas pelo WhatsApp/);
+assert.match(home, /class="hero-actions"><button[^>]*data-booking-mode="inPerson"[^>]*>Consultar valores e horários no WhatsApp/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
@@ -87,6 +87,12 @@ assert.equal(home.match(/data-booking-mode=/g)?.length, 3);
 assert.match(home, /id="presencial"[^]*?data-booking-mode="inPerson">Agendar presencial pelo WhatsApp/);
 assert.match(home, /id="online"[^]*?data-booking-mode="online">Agendar online pelo WhatsApp/);
 assert.match(home, /header-action[^>]+href="#contato"/);
+assert.match(home, /class="contact-grid" id="contato" tabindex="-1"/i);
+for (const id of ['presencial', 'online']) {
+  const card = home.split('id="' + id + '"')[1]?.split('</article>')[0];
+  assert.ok(card && card.includes('data-booking-mode=') && card.includes('class="contact-detail"'));
+  assert.ok(card.indexOf('data-booking-mode=') < card.indexOf('class="contact-detail"'));
+}
 assert.match(home, /Aguarde a confirmação do horário/);
 for (const [search, referrer, source, phrase] of [
   ['', '', 'site', 'Vim pelo site'],

@@ -91,7 +91,20 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
   if (!next.analytics && !next.ads) return;
 
   const campaign = next.analytics ? campaignFields(location.search) : {};
-  const hash = !next.ads && sectionHashes.has(location.hash) ? location.hash : '';
+  const section = sectionHashes.has(location.hash) ? location.hash : '';
+  // Ads requires a clean URL. Restore only the local target of an initial deep link.
+  // Never re-scroll someone who opts in later or has already started navigating.
+  if (next.ads && section && document.readyState !== 'complete') {
+    const target = document.getElementById(section.slice(1));
+    if (target) {
+      window.addEventListener('load', () => {
+        if (location.hash || window.scrollY !== 0 || document.activeElement !== document.body) return;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: 'instant' });
+      }, { once: true });
+    }
+  }
+  const hash = next.ads ? '' : section;
   if (location.search || location.hash !== hash) {
     history.replaceState(history.state, '', '/' + hash);
   }

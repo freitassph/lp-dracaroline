@@ -8,7 +8,7 @@ export function PrivacyControls() {
           <Icon name="shield" />
           <div>
             <h2 id="cookie-title">Privacidade e medição</h2>
-            <p>Você decide se autoriza a medição de audiência. A medição de anúncios é opcional e pode ser escolhida separadamente nas preferências.</p>
+            <p>Você escolhe se permite medir a audiência. A medição de anúncios é opcional e separada.</p>
           </div>
         </div>
         <div className="cookie-actions">

@@ -12,7 +12,7 @@ export function Home() {
           <h1 id="hero-heading">Psiquiatra em<br className="hero-break" /> <em>Campinas.</em></h1>
           <p className="hero-summary">Atendimento presencial no {site.office.name}, no {site.office.neighborhood}. A recepção informa valores e horários pelo WhatsApp.</p>
           <div className="hero-actions">
-            <BookingAction mode="inPerson">Agendar em Campinas pelo WhatsApp</BookingAction>
+            <BookingAction mode="inPerson">Consultar valores e horários no WhatsApp</BookingAction>
             <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
           <div className="hero-identity">
@@ -117,32 +117,32 @@ function Consultation() {
 function Contact() {
   const office = site.office;
   return (
-    <section className="contact section-space" id="contato" tabIndex={-1} aria-labelledby="contact-heading">
+    <section className="contact section-space" aria-labelledby="contact-heading">
       <ContourArt variant="contact" />
       <div className="frame contact-inner">
         <div className="contact-intro" data-reveal>
           <p className="eyebrow"><span /> Agendamento</p>
           <h2 id="contact-heading">Escolha como quer <em>ser atendido.</em></h2>
-          <p>Escolha a modalidade para falar com a secretária pelo WhatsApp. Você pode editar a mensagem antes de enviar. Aguarde a confirmação do horário pelo consultório.</p>
+          <p>Você pode editar a mensagem antes de enviar. Aguarde a confirmação do horário pelo consultório.</p>
         </div>
-        <div className="contact-grid">
+        <div className="contact-grid" id="contato" tabIndex={-1} role="group" aria-labelledby="contact-heading">
           <article className="contact-option" id="presencial" tabIndex={-1}>
-            <div className="contact-icon"><Icon name="map" /></div>
             <h3>Presencial em Campinas</h3>
+            <BookingAction mode="inPerson">Agendar presencial pelo WhatsApp</BookingAction>
+            <p className="booking-hint">A recepção informa valores e horários para a consulta no Espaço Núr.</p>
             <div className="contact-detail">
               <address><strong>{office.name}</strong><br />{office.street}<br />{office.neighborhood}, {office.city} – {office.region}<br />CEP {office.postalCode}</address>
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
-            <BookingAction mode="inPerson">Agendar presencial pelo WhatsApp</BookingAction>
           </article>
           <article className="contact-option" id="online" tabIndex={-1}>
-            <div className="contact-icon"><Icon name="video" /></div>
             <h3>Consulta online</h3>
+            <BookingAction mode="online">Agendar online pelo WhatsApp</BookingAction>
+            <p className="booking-hint">A recepção combina com você o horário da videochamada.</p>
             <div className="contact-detail">
-              <p>Converse por vídeo de um lugar reservado. Depois de combinar a data e o horário, você recebe as instruções de acesso à consulta.</p>
+              <p>Após a confirmação, você recebe as instruções de acesso. Escolha um lugar reservado para conversar.</p>
               <a className="quiet-link" href="/leituras/consulta-psiquiatrica-online">Como se preparar para a consulta online <Icon name="diagonal" /></a>
             </div>
-            <BookingAction mode="online">Agendar online pelo WhatsApp</BookingAction>
           </article>
         </div>
         <p className="contact-note"><Icon name="shield" /> O WhatsApp {site.phoneLabel} é para informações e horários. Reserve os detalhes da sua saúde para a consulta.</p>
