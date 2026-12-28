@@ -31,9 +31,9 @@ export function Action({ children, href, variant = 'primary', icon = 'diagonal',
 
 export function BookingAction({ children, mode }: { children: ReactNode; mode: BookingMode }) {
   return (
-    <a className="action action--primary booking-action" href={bookingUrl(mode)}
+    <a className="action action--primary booking-action" target="_blank" href={bookingUrl(mode)}
       rel="noopener noreferrer" data-booking-mode={mode}>
-      {children}<Icon name="chat" />
+      {children}<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
     </a>
   );
 }

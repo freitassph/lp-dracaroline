@@ -45,6 +45,23 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
   applyMeasurement({ analytics, ads }, true);
   trackBookingClick();
   const commands = Array.from(sandbox.window.dataLayer ?? [], args => Array.from(args));
+  if (scripts.length) {
+    const setup = commands.findIndex(([key]) => key === 'js');
+    assert.ok(setup > 0);
+    const beforeInit = commands.slice(0, setup);
+    assert.deepEqual(beforeInit.filter(([key]) => key === 'consent').map(([, op]) => op), ['default', 'update']);
+    const globals = beforeInit.find(([key]) => key === 'set')?.[1];
+    assert.ok(globals);
+    assert.doesNotMatch(JSON.stringify(globals), /campaign_|p01|p02/);
+    if (analytics) {
+      assert.equal(globals.send_page_view, false, 'Disable the implicit hit before Google tag startup');
+    }
+    const adsSetup = commands.find(([key, destination]) => key === 'config' && destination.startsWith('AW-'));
+    if (adsSetup) {
+      assert.doesNotMatch(JSON.stringify(adsSetup), /campaign_|p01|p02/);
+      assert.notEqual(adsSetup[2].send_page_view ?? globals.send_page_view, false);
+    }
+  }
   const events = commands.filter(([key]) => key === 'event');
   const configs = commands.filter(([key]) => key === 'config');
   assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial/);
@@ -75,6 +92,10 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(ga.campaign_source, 'google');
     assert.equal(ga.campaign_medium, 'cpc');
     assert.deepEqual(events.map(([, name]) => name), ['page_view', 'booking_whatsapp_click']);
+    // A hit must carry attribution even if the tag ignores the config defaults.
+    assert.equal(events[0][2].campaign_source, 'google');
+    assert.equal(events[0][2].campaign_medium, 'cpc');
+    assert.equal(events[0][2].campaign_name, campaign);
     for (const [, , fields] of events) {
       assert.equal(fields.send_to, id);
       assert.equal(fields.page_location, origin + '/');

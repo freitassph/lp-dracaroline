@@ -135,17 +135,19 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
     ad_storage: next.ads ? 'granted' : 'denied',
     analytics_storage: next.analytics ? 'granted' : 'denied',
   });
-  gtag('set', tagSettings);
+  // The Google tag may emit its first hit during startup, before config is processed.
+  // Suppress that implicit GA4 view without sharing campaign fields with Ads.
+  gtag('set', next.analytics ? { ...tagSettings, send_page_view: false } : tagSettings);
   gtag('js', new Date());
   if (next.analytics && measurementId) {
     window[`ga-disable-${measurementId}`] = false;
     gtag('config', measurementId, { ...tagSettings, ...campaign, send_page_view: false });
-    gtag('event', 'page_view', { ...pageFields, send_to: measurementId });
+    gtag('event', 'page_view', { ...pageFields, ...campaign, send_to: measurementId });
   }
   if (next.ads && adsId) {
     window[`ga-disable-${adsId}`] = false;
     // Base tag only. No conversion, tag grouping, captured forms or user data.
-    gtag('config', adsId, { ...tagSettings, restricted_data_processing: true, user_data: {} });
+    gtag('config', adsId, { ...tagSettings, send_page_view: true, restricted_data_processing: true, user_data: {} });
   }
 
   const loaderId = next.analytics && measurementId ? measurementId : adsId;
