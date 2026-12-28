@@ -30,16 +30,15 @@ function setupMenu() {
 function setupBooking() {
   // Read once before consent processing removes query parameters from the address bar.
   const source = bookingSource(location.search, document.referrer);
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-booking-mode]')) {
-    const mode = button.dataset.bookingMode;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-booking-mode]')) {
+    const mode = link.dataset.bookingMode;
     if (mode !== 'inPerson' && mode !== 'online') continue;
-    const url = bookingUrl(mode, source);
-    button.addEventListener('click', () => {
-      window.open(url, '_blank', 'noopener,noreferrer');
-      trackBookingClick();
+    // Native navigation also works without scripts and when a browser blocks pop-ups.
+    link.href = bookingUrl(mode, source);
+    link.addEventListener('click', event => {
+      if (!event.defaultPrevented) trackBookingClick();
     });
   }
-  document.documentElement.dataset.bookingReady = 'true';
 }
 
 function setupMotion() {

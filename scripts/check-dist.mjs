@@ -24,7 +24,7 @@ assert.match(home, /<h1[^>]*>Psiquiatra em<br[^>]*\/> <em>Campinas\.<\/em><\/h1>
 const hero = home.match(/<section class="hero frame"[^]*?<\/section>/)?.[0];
 assert.ok(hero, 'A abertura deve apresentar a consulta presencial em Campinas.');
 assert.match(hero, /hero-kicker">[^<]*<span><\/span> Consulta particular para adultos/);
-assert.match(hero, /class="hero-summary">Atendimento presencial no Espaço Núr, no Parque Taquaral\. A recepção informa valores e horários pelo WhatsApp\./);
+assert.match(hero, /class="hero-summary">Consulta presencial no Espaço Núr, no Parque Taquaral\./);
 assert.doesNotMatch(hero, /online|videochamada/i);
 assert.match(hero, /href="#presencial">Ver endereço/);
 assert.match(hero, /<source media="\(max-width: 480px\)" srcSet="\/assets\/caroline-aires-640\.webp"/i);
@@ -33,7 +33,7 @@ assert.match(home, /href="#online"[^]*?Consulta online<small>Atendimento por ví
 assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
 assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
 assert.match(home, /Como consultar horários em Campinas\?/);
-assert.match(home, /class="hero-actions"><button[^>]*data-booking-mode="inPerson"[^>]*>Consultar valores e horários no WhatsApp/);
+assert.match(home, /class="hero-actions"><a[^>]*data-booking-mode="inPerson"[^>]*>Valores e horários no WhatsApp/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
@@ -84,6 +84,9 @@ assert.match(texts[0], /presencial.+Espaço Núr.+Campinas/);
 assert.match(texts[2], /consulta online.+videochamada/);
 assert.doesNotMatch([...documents.values()].join(''), /doctoralia|booking-dialog/i);
 assert.equal(home.match(/data-booking-mode=/g)?.length, 3);
+assert.equal(home.match(/<a [^>]*href="https:\/\/wa\.me\/[^"]+" rel="noopener noreferrer" data-booking-mode=/g)?.length, 3);
+assert.doesNotMatch(home, /<button[^>]*data-booking-mode/);
+assert.match(home, /WhatsApp \(19\) 99014-3494\. A recepção confirma o agendamento/);
 assert.match(home, /id="presencial"[^]*?data-booking-mode="inPerson">Agendar presencial pelo WhatsApp/);
 assert.match(home, /id="online"[^]*?data-booking-mode="online">Agendar online pelo WhatsApp/);
 assert.match(home, /header-action[^>]+href="#contato"/);

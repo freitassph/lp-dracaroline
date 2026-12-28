@@ -31,14 +31,10 @@ export function Action({ children, href, variant = 'primary', icon = 'diagonal',
 
 export function BookingAction({ children, mode }: { children: ReactNode; mode: BookingMode }) {
   return (
-    <>
-      <button type="button" className="action action--primary booking-action" data-booking-mode={mode}>
-        {children}<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
-      </button>
-      <Action href={bookingUrl(mode)} icon="chat" className="booking-fallback" external>
-        {children}
-      </Action>
-    </>
+    <a className="action action--primary booking-action" href={bookingUrl(mode)}
+      rel="noopener noreferrer" data-booking-mode={mode}>
+      {children}<Icon name="chat" />
+    </a>
   );
 }
 

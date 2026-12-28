@@ -338,9 +338,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .contact-option .action, .hero-actions .action { text-wrap: balance; }
 .contact-note { display: flex; align-items: center; gap: 9px; margin-top: 18px; color: var(--muted); font-size: .82rem; }
 .contact-note .icon { width: 19px; height: 19px; }
-.booking-action,
-:root[data-booking-ready] .booking-fallback { display: none; }
-:root[data-booking-ready] .booking-action { display: inline-flex; }
+.booking-action { scroll-margin-block: 100px 180px; }
 
 .readings-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(29px, 4vw, 53px); gap: 17px; }
 .reading { min-width: 0; }
@@ -436,7 +434,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   left: 50%;
   bottom: max(17px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(765px, calc(100% - 28px));
+  width: min(880px, calc(100% - 28px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -452,7 +450,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .cookie-message .icon { width: 25px; height: 25px; color: #ebba9f; }
 .cookie-notice h2 { font: 400 1.55rem/1.025 var(--display); letter-spacing: 0; }
 .cookie-notice p { margin-top: 4px; color: var(--dark-muted); font-size: .81rem; line-height: 1.4; }
-.cookie-actions { display: flex; align-items: center; gap: 6px 9px; flex-wrap: wrap; }
+.cookie-actions { flex-shrink: 0; display: flex; align-items: center; gap: 6px 9px; flex-wrap: wrap; }
 .cookie-actions .action { min-height: 44px; min-width: 83px; padding: 4px 11px; color: var(--dark-text); border-color: #a97d6d; font-size: .79rem; }
 .cookie-actions .action:hover { background: #5a3c31; }
 .cookie-actions .text-button { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 4px; color: #f1c9b5; font-size: .78rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
@@ -516,12 +514,35 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   .hero-identity { margin-bottom: 14px; }
   .hero-identity p:first-child { font-size: .875rem; }
   .hero-identity p + p { font-size: .8125rem; }
-  .hero .hero-summary { margin-bottom: 18px; }
+  .hero .hero-summary { margin-bottom: 14px; }
   .hero .hero-actions .action { min-height: 49px; font-size: .875rem; width: 100%; }
   .hero .hero-actions { width: 100%; gap: 10px; justify-content: center; }
   .hero .hero-actions .quiet-link { font-size: .875rem; }
   .contact-option .action { width: 100%; padding-block: 13px; }
   .contact-option .contact-detail { margin: 16px 0 22px; }
+}
+/* Keep the first action clear of the consent notice on short displays. */
+@media (min-width: 826px) and (max-height: 790px) {
+  .hero { padding-top: 112px; }
+  .hero-content { align-self: start; }
+  .hero h1 { font-size: clamp(3rem, 6.3vw, 5rem); }
+  .hero .hero-summary { margin-bottom: 14px; }
+}
+@media (max-width: 480px) and (max-height: 660px) {
+  .hero { padding-top: 86px; }
+  .hero h1 { font-size: 2.85rem; margin-block: 7px; }
+  .hero .hero-summary { margin-bottom: 8px; }
+  .hero-identity { margin-bottom: 10px; padding: 0 0 9px; }
+  .hero-identity .identity-mark { display: none; }
+  .hero .hero-actions .action { padding-inline: 6px; gap: 5px; }
+}
+@media (max-width: 355px) {
+  .cookie-actions { gap: 2px; }
+  .cookie-actions .action { padding-inline: 5px; }
+  .cookie-actions .text-button { padding-inline: 2px; }
+}
+@media (max-height: 500px) {
+  .cookie-notice { max-height: 40dvh; overflow: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .questions details[open] p { animation: ler .28s ease-out; }

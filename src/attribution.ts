@@ -30,8 +30,9 @@ export function campaignFields(search: string) {
 
   const approvedMedia: readonly string[] = channels[source as keyof typeof channels];
   const medium = params.get('utm_medium')?.toLowerCase();
+  if (medium !== undefined && !approvedMedia.includes(medium)) return {};
   return {
     campaign_source: source,
-    campaign_medium: medium && approvedMedia.includes(medium) ? medium : approvedMedia[approvedMedia.length - 1],
+    campaign_medium: medium ?? approvedMedia[approvedMedia.length - 1],
   };
 }

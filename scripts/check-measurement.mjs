@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
+import { build } from 'vite';
+
+// Run the production tag adapter in memory. No browser profile, cookies or network.
+const id = 'G-TEST1234';
+const origin = 'https://dracarolineaires.com.br';
+const result = await build({
+  configFile: false, envFile: false, logLevel: 'silent',
+  define: { 'import.meta.env.VITE_GA4_MEASUREMENT_ID': JSON.stringify(id) },
+  build: { write: false, lib: { entry: 'src/analytics.ts', name: 'adapter', formats: ['iife'] } },
+});
+const { code } = result[0].output[0];
+
+function simulate({ analytics = false, ads = false, path = '/', referrer = '', campaign = 'p01', host = origin }) {
+  const scripts = [];
+  const location = {
+    pathname: path, origin: host, hash: '',
+    search: '?utm_source=google&utm_medium=cpc&utm_campaign=' + campaign + '&gclid=PRIVATE&utm_term=PRIVATE',
+    reload() { this.reloaded = true; },
+  };
+  const sandbox = {
+    URL, URLSearchParams, location, window: {},
+    history: { replaceState(_, __, url) {
+      assert.equal(url, '/');
+      location.search = '';
+    } },
+    document: {
+      cookie: '', referrer,
+      querySelector: selector => selector === '[data-home]' && path === '/',
+      createElement: () => ({}),
+      head: { append(script) {
+        assert.equal(location.search, '');
+        assert.equal(script.referrerPolicy, 'no-referrer');
+        scripts.push(script.src);
+      } },
+    },
+  };
+  runInNewContext(code, sandbox);
+  const { applyMeasurement, trackBookingClick } = sandbox.adapter;
+  applyMeasurement({ analytics: false, ads: false }, true);
+  trackBookingClick();
+  assert.equal(sandbox.window.dataLayer, undefined);
+  applyMeasurement({ analytics, ads }, true);
+  applyMeasurement({ analytics, ads }, true);
+  trackBookingClick();
+  const commands = Array.from(sandbox.window.dataLayer ?? [], args => Array.from(args));
+  const events = commands.filter(([key]) => key === 'event');
+  const configs = commands.filter(([key]) => key === 'config');
+  assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial/);
+  const count = events.length;
+  applyMeasurement({ analytics: false, ads: false }, true);
+  trackBookingClick();
+  assert.equal((sandbox.window.dataLayer ?? []).filter(c => c[0] === 'event').length, count);
+  if (scripts.length) assert.equal(location.reloaded, true);
+  return { scripts, events, configs };
+}
+
+for (const settings of [{}, { ads: true, referrer: 'https://example.org/PRIVATE' },
+  { analytics: true, ads: true, path: '/privacidade' }, { analytics: true, ads: true, host: 'https://preview.invalid' }]) {
+  assert.deepEqual(simulate(settings), { scripts: [], events: [], configs: [] });
+}
+const adsOnly = simulate({ ads: true });
+assert.equal(adsOnly.scripts.length, 1);
+assert.match(adsOnly.configs[0][1], /^AW-/);
+assert.equal(adsOnly.events.length, 0);
+for (const campaign of ['p01', 'p02']) {
+  for (const ads of [false, true]) {
+    const { scripts, events, configs } = simulate({ analytics: true, ads, campaign });
+    assert.equal(scripts.length, 1);
+    assert.equal(configs.length, ads ? 2 : 1);
+    const ga = configs.find(([, target]) => target === id)[2];
+    assert.equal(ga.send_page_view, false);
+    assert.equal(ga.campaign_name, campaign);
+    assert.equal(ga.campaign_source, 'google');
+    assert.equal(ga.campaign_medium, 'cpc');
+    assert.deepEqual(events.map(([, name]) => name), ['page_view', 'booking_whatsapp_click']);
+    for (const [, , fields] of events) {
+      assert.equal(fields.send_to, id);
+      assert.equal(fields.page_location, origin + '/');
+      assert.equal(fields.page_referrer, '');
+    }
+  }
+}
+console.log('Medição local validada em 9 cenários, sem solicitações de rede.');

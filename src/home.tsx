@@ -10,13 +10,13 @@ export function Home() {
         <div className="hero-content">
           <p className="eyebrow hero-kicker"><span /> Consulta particular para adultos</p>
           <h1 id="hero-heading">Psiquiatra em<br className="hero-break" /> <em>Campinas.</em></h1>
-          <p className="hero-summary">Atendimento presencial no {site.office.name}, no {site.office.neighborhood}. A recepção informa valores e horários pelo WhatsApp.</p>
+          <p className="hero-summary">Consulta presencial no {site.office.name}, no {site.office.neighborhood}.</p>
           <div className="hero-identity">
             <Monogram className="identity-mark" />
             <div><p>{site.fullName}</p><p>Médica psiquiatra · {credentials}</p></div>
           </div>
           <div className="hero-actions">
-            <BookingAction mode="inPerson">Consultar valores e horários no WhatsApp</BookingAction>
+            <BookingAction mode="inPerson">Valores e horários no WhatsApp</BookingAction>
             <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
         </div>
@@ -133,7 +133,7 @@ function Contact() {
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
             <BookingAction mode="inPerson">Agendar presencial pelo WhatsApp</BookingAction>
-            <p className="booking-hint">A recepção informa valores e horários para a consulta no Espaço Núr.</p>
+            <p className="booking-hint">Envie a mensagem para receber os valores e horários da recepção.</p>
           </article>
           <article className="contact-option" id="online" tabIndex={-1}>
             <h3>Consulta online</h3>
@@ -176,7 +176,7 @@ function Readings() {
 
 const questions = [
   { question: 'Onde fica o consultório em Campinas?', answer: `O atendimento presencial acontece no ${site.office.name}, na ${site.office.street}, ${site.office.neighborhood}, em Campinas (SP), CEP ${site.office.postalCode}.` },
-  { question: 'Como consultar horários em Campinas?', answer: 'Escolha a opção presencial em Campinas e envie a mensagem pelo WhatsApp. A secretária informa os valores e os horários disponíveis no Espaço Núr.' },
+  { question: 'Como consultar horários em Campinas?', answer: `Para consultar valores e horários no Espaço Núr, envie uma mensagem pelo WhatsApp ${site.phoneLabel}. A recepção confirma o agendamento. Não é preciso contar o motivo da consulta por mensagem.` },
   { question: 'Como funciona a consulta online?', answer: 'O atendimento acontece por videochamada. Após confirmar o horário, a equipe envia as orientações de acesso. A médica avalia se a modalidade online é adequada e orienta quando o presencial for necessário.' },
   { question: 'O atendimento é particular ou por convênio?', answer: 'O atendimento é particular. O consultório informa as condições antes de confirmar o horário. Para saber se o seu plano oferece reembolso, consulte a operadora.' },
   { question: 'Preciso ter um diagnóstico para marcar?', answer: 'Você pode procurar uma avaliação mesmo sem diagnóstico. Na consulta, pode contar o que tem chamado sua atenção e trazer suas dúvidas.' },
