@@ -494,3 +494,36 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   .contact-option { padding: 16px; }
   .contact-option h3 { font-size: 2rem; }
 }
+
+.hero-content { display: flex; flex-direction: column; align-items: flex-start; }
+.hero-identity { margin: 0 0 20px; padding: 4px 0 18px; border-top: 0; border-bottom: 1px solid var(--line); }
+.hero-content .hero-actions { margin-top: 0; }
+.hero-identity p:first-child { font-size: 1rem; }
+.hero-identity p + p { font-size: .875rem; line-height: 1.5; }
+.hero .hero-summary { margin-bottom: 22px; }
+.hero h1 { margin-top: 14px; margin-bottom: 18px; }
+.hero .hero-actions .quiet-link { font-size: .9375rem; }
+.contact-option { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.contact-option .contact-detail { margin: 18px 0 26px; border-left: 2px solid #ad6c51; padding-left: 16px; flex: 1; }
+.contact-option .booking-hint { font-size: .9375rem; line-height: 1.55; margin-top: 12px; }
+.contact-option h3 { text-wrap: balance; }
+.contact-option .action { min-height: 52px; height: auto; }
+.contact-option:target { box-shadow: 0 0 0 2px var(--accent); }
+.questions details[open] summary { margin-bottom: 16px; }
+@media (max-width: 767px) {
+  .hero { gap: 14px; }
+  .hero h1 { margin: 12px 0; }
+  .hero-identity { margin-bottom: 14px; }
+  .hero-identity p:first-child { font-size: .875rem; }
+  .hero-identity p + p { font-size: .8125rem; }
+  .hero .hero-summary { margin-bottom: 18px; }
+  .hero .hero-actions .action { min-height: 49px; font-size: .875rem; width: 100%; }
+  .hero .hero-actions { width: 100%; gap: 10px; justify-content: center; }
+  .hero .hero-actions .quiet-link { font-size: .875rem; }
+  .contact-option .action { width: 100%; padding-block: 13px; }
+  .contact-option .contact-detail { margin: 16px 0 22px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .questions details[open] p { animation: ler .28s ease-out; }
+  @keyframes ler { from { transform: translateY(-4px); opacity: .65; } }
+}

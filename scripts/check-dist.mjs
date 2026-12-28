@@ -91,7 +91,8 @@ assert.match(home, /class="contact-grid" id="contato" tabindex="-1"/i);
 for (const id of ['presencial', 'online']) {
   const card = home.split('id="' + id + '"')[1]?.split('</article>')[0];
   assert.ok(card && card.includes('data-booking-mode=') && card.includes('class="contact-detail"'));
-  assert.ok(card.indexOf('data-booking-mode=') < card.indexOf('class="contact-detail"'));
+  assert.ok(card.indexOf('class="contact-detail"') < card.indexOf('data-booking-mode='),
+    'A instrução da modalidade deve vir antes do pedido de agendamento.');
 }
 assert.match(home, /Aguarde a confirmação do horário/);
 for (const [search, referrer, source, phrase] of [
