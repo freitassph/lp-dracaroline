@@ -31,9 +31,15 @@ function gtag(..._command: unknown[]) {
   (window.dataLayer ??= []).push(arguments);
 }
 
-export function trackBookingClick() {
+const bookingButtons = ['header', 'hero', 'contact_1', 'contact_2'] as const;
+export type BookingButton = typeof bookingButtons[number];
+
+export function trackBookingClick(button: string | undefined) {
   if (!analyticsEnabled || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
-  gtag('event', 'booking_whatsapp_click', { ...pageFields, send_to: measurementId });
+  // Only emit a known position, never link text, destination or arbitrary DOM values.
+  const id = bookingButtons.find(value => value === button);
+  if (!id) return;
+  gtag('event', 'booking_whatsapp_click', { ...pageFields, button_id: id, send_to: measurementId });
 }
 
 function adsReferrerAllowed() {

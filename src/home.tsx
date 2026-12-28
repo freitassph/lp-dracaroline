@@ -16,7 +16,7 @@ export function Home() {
             <div><p>{site.fullName}</p><p>Médica psiquiatra · {credentials}</p></div>
           </div>
           <div className="hero-actions">
-            <BookingAction mode="inPerson">Valores e horários no WhatsApp</BookingAction>
+            <BookingAction mode="inPerson" button="hero">Valores e horários no WhatsApp</BookingAction>
             <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
         </div>
@@ -132,7 +132,7 @@ function Contact() {
               <address><strong>{office.name}</strong><br />{office.street}<br />{office.neighborhood}, {office.city} – {office.region}<br />CEP {office.postalCode}</address>
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
-            <BookingAction mode="inPerson">Agendar presencial pelo WhatsApp</BookingAction>
+            <BookingAction mode="inPerson" button="contact_1">Agendar presencial pelo WhatsApp</BookingAction>
             <p className="booking-hint">Envie a mensagem para receber os valores e horários da recepção.</p>
           </article>
           <article className="contact-option" id="online" tabIndex={-1}>
@@ -141,7 +141,7 @@ function Contact() {
               <p>Após a confirmação, você recebe as instruções de acesso. Escolha um lugar reservado para conversar.</p>
               <a className="quiet-link" href="/leituras/consulta-psiquiatrica-online">Como se preparar para a consulta online <Icon name="diagonal" /></a>
             </div>
-            <BookingAction mode="online">Agendar online pelo WhatsApp</BookingAction>
+            <BookingAction mode="online" button="contact_2">Agendar online pelo WhatsApp</BookingAction>
             <p className="booking-hint">A recepção combina com você o horário da videochamada.</p>
           </article>
         </div>

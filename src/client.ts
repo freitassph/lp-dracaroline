@@ -36,7 +36,7 @@ function setupBooking() {
     // Native navigation also works without scripts and when a browser blocks pop-ups.
     link.href = bookingUrl(mode, source);
     link.addEventListener('click', event => {
-      if (!event.defaultPrevented) trackBookingClick();
+      if (!event.defaultPrevented) trackBookingClick(link.dataset.bookingButton);
     });
   }
 }

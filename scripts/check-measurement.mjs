@@ -39,11 +39,13 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
   runInNewContext(code, sandbox);
   const { applyMeasurement, trackBookingClick } = sandbox.adapter;
   applyMeasurement({ analytics: false, ads: false }, true);
-  trackBookingClick();
+  trackBookingClick('header');
   assert.equal(sandbox.window.dataLayer, undefined);
   applyMeasurement({ analytics, ads }, true);
   applyMeasurement({ analytics, ads }, true);
-  trackBookingClick();
+  for (const button of ['header', 'hero', 'contact_1', 'contact_2', undefined, 'PRIVATE', 'toString']) {
+    trackBookingClick(button);
+  }
   const commands = Array.from(sandbox.window.dataLayer ?? [], args => Array.from(args));
   if (scripts.length) {
     const setup = commands.findIndex(([key]) => key === 'js');
@@ -67,7 +69,7 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
   assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial/);
   const count = events.length;
   applyMeasurement({ analytics: false, ads: false }, true);
-  trackBookingClick();
+  trackBookingClick('hero');
   assert.equal((sandbox.window.dataLayer ?? []).filter(c => c[0] === 'event').length, count);
   if (scripts.length) assert.equal(location.reloaded, true);
   return { scripts, events, configs };
@@ -91,7 +93,14 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(ga.campaign_name, campaign);
     assert.equal(ga.campaign_source, 'google');
     assert.equal(ga.campaign_medium, 'cpc');
-    assert.deepEqual(events.map(([, name]) => name), ['page_view', 'booking_whatsapp_click']);
+    assert.equal(events[0][1], 'page_view');
+    assert.equal(events[0][2].button_id, undefined);
+    const clicks = events.slice(1);
+    assert.deepEqual(clicks.map(([, , params]) => params.button_id), ['header', 'hero', 'contact_1', 'contact_2']);
+    for (const [, name, params] of clicks) {
+      assert.equal(name, 'booking_whatsapp_click');
+      assert.deepEqual(Object.keys(params).sort(), ['button_id', 'page_location', 'page_referrer', 'page_title', 'send_to']);
+    }
     // A hit must carry attribution even if the tag ignores the config defaults.
     assert.equal(events[0][2].campaign_source, 'google');
     assert.equal(events[0][2].campaign_medium, 'cpc');

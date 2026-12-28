@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { FreitasLabCredit } from '../components/FreitasLabCredit';
+import type { BookingButton } from './analytics';
 import { Icon, Monogram } from './icons';
 import { PrivacyControls } from './privacy';
 import { bookingUrl, credentials, menuItems, site, type BookingMode } from './site';
@@ -29,9 +30,15 @@ export function Action({ children, href, variant = 'primary', icon = 'diagonal',
   );
 }
 
-export function BookingAction({ children, mode }: { children: ReactNode; mode: BookingMode }) {
+export function BookingAction({ children, mode, button }: {
+  children: ReactNode;
+  mode: BookingMode;
+  button: BookingButton;
+}) {
+  const headerClass = button === 'header' ? ' header-action header-whatsapp' : '';
   return (
-    <a className="action action--primary booking-action" target="_blank" href={bookingUrl(mode)}
+    <a className={`action action--primary booking-action${headerClass}`} data-booking-button={button}
+      target="_blank" href={bookingUrl(mode)}
       rel="noopener noreferrer" data-booking-mode={mode}>
       {children}<Icon name="chat" /><span className="sr-only"> (abre o WhatsApp em nova aba)</span>
     </a>
@@ -49,7 +56,8 @@ export function Header({ home }: { home: boolean }) {
           <nav className="desktop-nav" aria-label="Navegação principal">
             {menuItems.map(({ label, href }) => <a href={prefix + href} key={href}>{label}</a>)}
           </nav>
-          <Action className="header-action" href={prefix + '#contato'}>Agendamento</Action>
+          <Action className={home ? 'header-action header-contact' : 'header-action'} href={prefix + '#contato'}>Agendamento</Action>
+          {home && <BookingAction mode="inPerson" button="header">WhatsApp</BookingAction>}
           <button type="button" className="menu-toggle icon-button enhanced" data-open-menu aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="site-menu">
             <Icon name="menu" />
           </button>

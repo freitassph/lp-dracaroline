@@ -78,16 +78,28 @@ const texts = Array.from(home.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g), ([,
   assert.deepEqual(Array.from(url.searchParams.keys()), ['text']);
   return url.searchParams.get('text');
 });
-assert.equal(texts.length, 3, 'Dois links presenciais (abertura e contato) e um online.');
+assert.equal(texts.length, 4, 'Cabeçalho móvel, abertura e dois cartões de contato.');
 assert.equal(texts[0], texts[1]);
+assert.equal(texts[1], texts[2]);
 assert.match(texts[0], /presencial.+Espaço Núr.+Campinas/);
-assert.match(texts[2], /consulta online.+videochamada/);
+assert.match(texts[3], /consulta online.+videochamada/);
+const buttons = [...home.matchAll(/<a [^>]*data-booking-button="([^"]+)"[^>]*data-booking-mode="([^"]+)"/g)];
+assert.deepEqual(buttons.map(([, button, mode]) => [button, mode]), [
+  ['header', 'inPerson'], ['hero', 'inPerson'], ['contact_1', 'inPerson'], ['contact_2', 'online'],
+]);
+assert.match(home, /<header [^]*?data-booking-button="header"[^>]*>WhatsApp/);
+for (const [path, html] of documents) {
+  if (path !== 'index.html') {
+    assert.doesNotMatch(html, /data-booking-button=/, path);
+    assert.match(html, /header-action[^>]+href="\/#contato"/, path);
+  }
+}
 assert.doesNotMatch([...documents.values()].join(''), /doctoralia|booking-dialog/i);
-assert.equal(home.match(/data-booking-mode=/g)?.length, 3);
-assert.equal(home.match(/<a [^>]*target="_blank"[^>]*data-booking-mode=/g)?.length, 3,
+assert.equal(home.match(/data-booking-mode=/g)?.length, 4);
+assert.equal(home.match(/<a [^>]*target="_blank"[^>]*data-booking-mode=/g)?.length, 4,
   'O WhatsApp deve abrir diretamente sem descartar eventos pendentes da página.');
-assert.equal(home.match(/abre o WhatsApp em nova aba/g)?.length, 3);
-assert.equal(home.match(/<a [^>]*href="https:\/\/wa\.me\/[^"]+" rel="noopener noreferrer" data-booking-mode=/g)?.length, 3);
+assert.equal(home.match(/abre o WhatsApp em nova aba/g)?.length, 4);
+assert.equal(home.match(/<a [^>]*href="https:\/\/wa\.me\/[^"]+" rel="noopener noreferrer" data-booking-mode=/g)?.length, 4);
 assert.doesNotMatch(home, /<button[^>]*data-booking-mode/);
 assert.match(home, /WhatsApp \(19\) 99014-3494\. A recepção confirma o agendamento/);
 assert.match(home, /id="presencial"[^]*?data-booking-mode="inPerson">Agendar presencial pelo WhatsApp/);
