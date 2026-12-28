@@ -537,6 +537,10 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   .hero .hero-actions .action { padding-inline: 6px; gap: 5px; }
 }
 @media (max-width: 355px) {
+  .contact-option h3 { font-size: 1.7rem; }
+  .contact-option .contact-detail { margin: 10px 0 12px; padding-left: 10px; }
+  .contact-option address { font-size: .9375rem; line-height: 1.45; }
+  .contact-option .action { padding: 8px; gap: 5px; }
   .cookie-actions { gap: 2px; }
   .cookie-actions .action { padding-inline: 5px; }
   .cookie-actions .text-button { padding-inline: 2px; }
