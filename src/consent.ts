@@ -4,7 +4,7 @@ type Preference = Measurement & { version: number; expiresAt: number };
 const necessary: Measurement = { analytics: false, ads: false };
 const storageKey = 'caroline-privacidade';
 const sessionKey = storageKey + '-recusa-sessao';
-const policyVersion = 4;
+const policyVersion = 5;
 const withdrawalParam = 'medicao-desativada';
 const preferenceLifetime = 180 * 24 * 60 * 60 * 1000;
 
@@ -21,8 +21,10 @@ function readPreference(): Measurement | null {
     if (record.version === 3 && (record.choice === 'necessary' || record.choice === 'analytics')) {
       return { analytics: record.choice === 'analytics', ads: false };
     }
-    if (record.version !== policyVersion || typeof record.analytics !== 'boolean' || typeof record.ads !== 'boolean') return null;
-    return { analytics: record.analytics, ads: record.ads };
+    if ((record.version !== 4 && record.version !== policyVersion) ||
+        typeof record.analytics !== 'boolean' || typeof record.ads !== 'boolean') return null;
+    // Keep previous grants and refusals. Only new choices cover button visibility.
+    return { analytics: record.analytics, ads: record.ads, visibility: record.version === policyVersion && record.analytics };
   } catch {
     return null;
   }
@@ -99,7 +101,7 @@ export function setupPrivacy() {
       return;
     }
     if (dialog.open) dialog.close();
-    choice = nextChoice;
+    choice = { ...nextChoice, visibility: nextChoice.analytics };
     const url = new URL(location.href);
     if (url.searchParams.has(withdrawalParam)) {
       url.searchParams.delete(withdrawalParam);

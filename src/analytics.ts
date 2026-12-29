@@ -16,7 +16,7 @@ export const measurementId =
 
 // The production destination is deliberately pinned. Preview builds cannot activate it.
 export const adsId = publicOrigin && import.meta.env.PROD ? 'AW-18627031589' : null;
-export type Measurement = { analytics: boolean; ads: boolean };
+export type Measurement = { analytics: boolean; ads: boolean; visibility?: boolean };
 
 const sectionHashes = new Set(['#inicio', '#conteudo', '#sobre', '#tratamentos', '#diferenciais', '#contato', '#presencial', '#online', '#leituras', '#faq']);
 const pageFields = {
@@ -26,6 +26,7 @@ const pageFields = {
 };
 let active: Measurement | null = null;
 let analyticsEnabled = false;
+let stopVisibility: (() => void) | undefined;
 
 function gtag(..._command: unknown[]) {
   (window.dataLayer ??= []).push(arguments);
@@ -40,6 +41,53 @@ export function trackBookingClick(button: string | undefined) {
   const id = bookingButtons.find(value => value === button);
   if (!id) return;
   gtag('event', 'booking_whatsapp_click', { ...pageFields, button_id: id, send_to: measurementId });
+}
+
+// Measure usable controls only in a visible, consented document. Never read or
+// send search terms, text of the link, messaging destination or click identifiers.
+function watchBookingButtons(id: string) {
+  const pending = new Map<BookingButton, HTMLAnchorElement>();
+  for (const position of bookingButtons) {
+    const link = document.querySelector<HTMLAnchorElement>('a[data-booking-button="' + position + '"]');
+    if (link && link.hostname === 'wa.me' && link.pathname === '/' + site.phone) pending.set(position, link);
+  }
+  if (!pending.size) return;
+
+  let ready = false;
+  let frame = 0;
+  const controller = new AbortController();
+  const options = { signal: controller.signal, passive: true };
+  function inspect() {
+    frame = 0;
+    if (!analyticsEnabled || window[`ga-disable-${id}`] !== false || document.visibilityState !== 'visible') return;
+    if (!ready) {
+      ready = true;
+      gtag('event', 'landing_ready', { ...pageFields, send_to: id });
+    }
+    for (const [position, link] of pending) {
+      const box = link.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      if (!link.contains(document.elementFromPoint(x, y))) continue;
+      pending.delete(position);
+      gtag('event', 'whatsapp_visible', { ...pageFields, button_id: position, send_to: id });
+    }
+    if (!pending.size) controller.abort();
+  }
+  function schedule() {
+    if (!frame && !controller.signal.aborted) frame = requestAnimationFrame(inspect);
+  }
+  for (const type of ['scroll', 'resize', 'pageshow', 'load']) {
+    window.addEventListener(type, schedule, options);
+  }
+  document.addEventListener('visibilitychange', schedule, options);
+  document.addEventListener('close', schedule, { ...options, capture: true });
+  schedule();
+  return () => {
+    controller.abort();
+    cancelAnimationFrame(frame);
+  };
 }
 
 function adsReferrerAllowed() {
@@ -77,14 +125,25 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
   const eligible = location.pathname === '/' && !!document.querySelector('[data-home]');
   const next = {
     analytics: eligible && !!measurementId && choices.analytics,
+    visibility: eligible && !!measurementId && choices.analytics && choices.visibility === true,
     // Explicit Google Ads opt-in is independent of the prior Analytics preference.
     ads: eligible && !!adsId && choices.ads && adsReferrerAllowed(),
   };
 
   clearCookies(choices.analytics, choices.ads);
   if (active) {
-    if (active.analytics === next.analytics && active.ads === next.ads) return;
+    if (active.analytics === next.analytics && active.ads === next.ads) {
+      if (active.visibility && !next.visibility) {
+        stopVisibility?.();
+        active.visibility = false;
+      } else if (next.visibility && !active.visibility && measurementId) {
+        active.visibility = true;
+        stopVisibility = watchBookingButtons(measurementId);
+      }
+      return;
+    }
     analyticsEnabled = false;
+    stopVisibility?.();
     for (const id of [measurementId, adsId]) {
       if (id) window[`ga-disable-${id}`] = true;
     }
@@ -163,4 +222,5 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
   script.referrerPolicy = 'no-referrer';
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(loaderId);
   document.head.append(script);
+  if (next.visibility && measurementId) stopVisibility = watchBookingButtons(measurementId);
 }

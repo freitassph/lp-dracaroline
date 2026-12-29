@@ -33,6 +33,10 @@ assert.match(home, /href="#online"[^]*?Consulta online<small>Atendimento por ví
 assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
 assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
 assert.match(home, /Como consultar horários em Campinas\?/);
+assert.match(hero, /Envie a mensagem pronta para a recepção\. Não precisa contar o motivo da consulta\./);
+assert.match(home, /Qual é o valor da consulta particular em Campinas\?/);
+assert.match(home, /Se o WhatsApp não abrir, salve o número <span class="phone-number">\(19\) 99014-3494<\/span>/);
+assert.match(home, /data-copy-phone="true" hidden="">Copiar número/);
 assert.match(home, /class="hero-actions"><a[^>]*data-booking-mode="inPerson"[^>]*>Valores e horários no WhatsApp/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);

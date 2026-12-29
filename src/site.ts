@@ -26,7 +26,7 @@ const whatsappBase = `https://wa.me/${site.phone}`;
 export type BookingMode = 'inPerson' | 'online';
 const introductions = {
   site: 'Vim pelo site da Dra. Caroline.',
-  googleAds: 'Vi o anúncio da Dra. Caroline no Google.',
+  googleAds: 'Vi o anúncio no Google.',
   google: 'Encontrei o site da Dra. Caroline pelo Google.',
   instagram: 'Conheci a Dra. Caroline pelo Instagram.',
 };
@@ -55,9 +55,12 @@ export function bookingSource(search: string, referrer: string): Source {
 }
 
 export function bookingUrl(mode: BookingMode, source: Source = 'site') {
+  if (source === 'googleAds' && mode === 'inPerson') {
+    return whatsappBase + '?text=' + encodeURIComponent('Olá! ' + introductions[source] + ' Quais os valores e horários para consulta presencial em Campinas?');
+  }
   const request = mode === 'inPerson'
-    ? 'Quais são os valores e horários da consulta presencial no Espaço Núr, em Campinas?'
-    : 'Quais são os valores e horários da consulta online por videochamada?';
+    ? 'Quais os valores e horários para consulta presencial no Espaço Núr em Campinas?'
+    : 'Quais os valores e horários para consulta online por videochamada?';
   return whatsappBase + '?text=' + encodeURIComponent('Olá! ' + introductions[source] + ' ' + request);
 }
 

@@ -50,8 +50,8 @@ export function PrivacyPage() {
       <section id="cookies">
         <h2>Preferências de cookies</h2>
         <p>Sua escolha fica neste navegador por até 180 dias sob a chave <code>caroline-privacidade</code>. Ela guarda a opção escolhida, a versão e a validade. Você pode abrir as preferências para mudar sua decisão a qualquer momento.</p>
-        <p>Quando você autoriza a medição de audiência, o Google Analytics pode contar visitas à página inicial, categorias de origem e cliques para abrir o WhatsApp, além de informações técnicas do acesso. A medição pode usar o cookie <code>_ga</code> e um cookie específico da propriedade, configurados para até 90 dias. Você pode revogar a autorização aqui ou no rodapé.</p>
-        <p>A medição de cliques registra a opção escolhida. Informações da consulta, mensagens e endereços dos links ficam fora desses eventos. A página não carrega pixel da Meta.</p>
+        <p>Quando você autoriza a medição de audiência, o Google Analytics pode contar visitas à página inicial, categorias de origem, exibição dos botões de WhatsApp e cliques para abri-lo, além de informações técnicas do acesso. A medição pode usar o cookie <code>_ga</code> e um cookie específico da propriedade, configurados para até 90 dias. Você pode revogar a autorização aqui ou no rodapé.</p>
+        <p>A medição registra a posição do botão exibido ou acionado. O site não consegue confirmar o envio da mensagem. Informações da consulta, mensagens e endereços dos links ficam fora desses eventos. A página não carrega pixel da Meta.</p>
         <p>Se você autorizar separadamente a medição de anúncios, o Google Ads poderá receber dados técnicos de visita à página inicial e usar cookies próprios de medição. Não enviamos ao Google Ads formulários, cliques para agendamento, dados de atendimento nem informações fornecidas ao WhatsApp. A medição não cria públicos de remarketing nem personaliza anúncios. Você pode retirar a autorização nas preferências a qualquer momento.</p>
         <button className="action action--secondary enhanced" data-open-privacy type="button">Abrir preferências de cookies</button>
       </section>

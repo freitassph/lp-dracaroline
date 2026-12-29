@@ -1,6 +1,6 @@
 import { setupPrivacy } from './consent';
 import { trackBookingClick } from './analytics';
-import { bookingSource, bookingUrl } from './site';
+import { bookingSource, bookingUrl, site } from './site';
 
 function setupMenu() {
   const menu = document.querySelector<HTMLDialogElement>('#site-menu');
@@ -41,6 +41,21 @@ function setupBooking() {
   }
 }
 
+function setupNumberCopy() {
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-phone]');
+  const result = document.querySelector<HTMLElement>('[data-copy-result]');
+  if (!button || !result || !navigator.clipboard?.writeText) return;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('+' + site.phone);
+      result.textContent = 'Número copiado.';
+    } catch {
+      result.textContent = 'Selecione o número acima para copiá-lo.';
+    }
+  });
+}
+
 function setupMotion() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   const viewport = new IntersectionObserver(entries => {
@@ -55,6 +70,7 @@ function setupMotion() {
 }
 
 setupBooking();
+setupNumberCopy();
 if ('HTMLDialogElement' in window && typeof HTMLDialogElement.prototype.showModal === 'function') {
   for (const button of document.querySelectorAll('dialog [data-close-dialog]')) {
     button.addEventListener('click', () => button.closest('dialog')?.close());

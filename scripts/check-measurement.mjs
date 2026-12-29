@@ -112,4 +112,71 @@ for (const campaign of ['p01', 'p02']) {
     }
   }
 }
-console.log('Medição local validada em 9 cenários, sem solicitações de rede.');
+// Exercise active, obscured, off-screen and withdrawn states with no network.
+function checkReady(visibility, analytics) {
+  const frames = new Map();
+  const listeners = {};
+  let nextId = 0;
+  let covered = true;
+  const hero = {
+    hostname: 'wa.me', pathname: '/5519990143494',
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 240, height: 45 }),
+    contains: node => node === hero,
+  };
+  const addEventListener = (name, listener, { signal }) => {
+    listeners[name] = listener;
+    signal.addEventListener('abort', () => delete listeners[name]);
+  };
+  const env = {
+    location: { origin, pathname: '/', search: '', hash: '', reload() {} },
+    window: { addEventListener }, AbortController, URL, URLSearchParams,
+    requestAnimationFrame(fn) { frames.set(++nextId, fn); return nextId; },
+    cancelAnimationFrame(key) { frames.delete(key); },
+    document: {
+      cookie: '', referrer: '', visibilityState: 'hidden', addEventListener,
+      querySelector: s => s === '[data-home]' ? {} : s.includes('"hero"') ? hero : null,
+      createElement: () => ({}), head: { append() {} },
+      elementFromPoint: () => covered ? null : hero,
+    },
+  };
+  runInNewContext(code, env);
+  const apply = env.adapter.applyMeasurement;
+  const events = () => (env.window.dataLayer ?? []).filter(e => e[0] === 'event');
+  function paint() {
+    const queue = Array.from(frames.values());
+    frames.clear();
+    for (const fn of queue) fn();
+  }
+  apply({ analytics, ads: false, visibility }, true);
+  paint();
+  assert.equal(events().length, Number(analytics));
+  env.document.visibilityState = 'visible';
+  listeners.visibilitychange?.();
+  paint();
+  if (analytics && visibility) {
+    assert.deepEqual(Array.from(events(), e => e[1]), ['page_view', 'landing_ready']);
+    assert.equal(events()[1][2].send_to, id);
+  }
+  covered = false;
+  for (let i = 0; i < 3; i++) {
+    listeners.scroll?.();
+    paint();
+  }
+  if (analytics && visibility) {
+    assert.equal(events()[2][1], 'whatsapp_visible');
+    assert.equal(events()[2][2].button_id, 'hero');
+    assert.equal(events()[2][2].send_to, id);
+    assert.doesNotMatch(JSON.stringify(events()), /wa\.me|5519990143494/);
+  }
+  const expected = analytics ? (visibility ? 3 : 1) : 0;
+  assert.equal(events().length, expected);
+  apply({ analytics: false, ads: false }, true);
+  paint();
+  assert.equal(events().length, expected);
+  assert.equal(frames.size, 0);
+  assert.equal(Object.keys(listeners).length, 0);
+}
+for (const analytics of [false, true]) {
+  for (const visibility of [false, true]) checkReady(visibility, analytics);
+}
+console.log('Medição local validada, incluindo consentimento anterior, visibilidade e revogação, sem rede.');

@@ -19,6 +19,7 @@ export function Home() {
             <BookingAction mode="inPerson" button="hero">Valores e horários no WhatsApp</BookingAction>
             <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
+          <p className="booking-guide">Envie a mensagem pronta para a recepção. Não precisa contar o motivo da consulta.</p>
         </div>
         <figure className="portrait">
           <div className="portrait-plate">
@@ -133,7 +134,9 @@ function Contact() {
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
             <BookingAction mode="inPerson" button="contact_1">Agendar presencial pelo WhatsApp</BookingAction>
-            <p className="booking-hint">Envie a mensagem para receber os valores e horários da recepção.</p>
+            <p className="booking-hint">Se o WhatsApp não abrir, salve o número <span className="phone-number">{site.phoneLabel}</span> e escreva para a recepção.</p>
+            <button className="copy-phone" type="button" data-copy-phone hidden>Copiar número</button>
+            <span className="copy-result" data-copy-result role="status"></span>
           </article>
           <article className="contact-option" id="online" tabIndex={-1}>
             <h3>Consulta online</h3>
@@ -175,6 +178,7 @@ function Readings() {
 }
 
 const questions = [
+  { question: 'Qual é o valor da consulta particular em Campinas?', answer: 'A recepção informa o valor e os horários disponíveis pelo WhatsApp. Você pode perguntar antes de decidir se quer agendar.' },
   { question: 'Onde fica o consultório em Campinas?', answer: `O atendimento presencial acontece no ${site.office.name}, na ${site.office.street}, ${site.office.neighborhood}, em Campinas (SP), CEP ${site.office.postalCode}.` },
   { question: 'Como consultar horários em Campinas?', answer: `Para consultar valores e horários no Espaço Núr, envie uma mensagem pelo WhatsApp ${site.phoneLabel}. A recepção confirma o agendamento. Não é preciso contar o motivo da consulta por mensagem.` },
   { question: 'Como funciona a consulta online?', answer: 'O atendimento acontece por videochamada. Após confirmar o horário, a equipe envia as orientações de acesso. A médica avalia se a modalidade online é adequada e orienta quando o presencial for necessário.' },

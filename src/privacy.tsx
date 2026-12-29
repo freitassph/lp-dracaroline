@@ -8,7 +8,7 @@ export function PrivacyControls() {
           <Icon name="shield" />
           <div>
             <h2 id="cookie-title">Privacidade e medição</h2>
-            <p>Medir a audiência é opcional. Anúncios têm autorização separada.</p>
+            <p>Audiência opcional mede visitas, botões visíveis e cliques. Anúncios à parte.</p>
           </div>
         </div>
         <div className="cookie-actions">
@@ -30,7 +30,7 @@ export function PrivacyControls() {
             <span>Ativo</span>
           </div>
           <label className="preference-row">
-            <span><strong>Medição de audiência</strong><small>Conta visitas, categorias de origem e cliques para abrir o WhatsApp.</small></span>
+            <span><strong>Medição de audiência</strong><small>Conta visitas, origem, botões de WhatsApp visíveis e cliques. Não lê mensagens.</small></span>
             <input type="checkbox" data-cookie-option />
           </label>
           <label className="preference-row" hidden>
