@@ -510,7 +510,9 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .hero h1 { margin-top: 14px; margin-bottom: 18px; }
 .hero .hero-actions .quiet-link { font-size: .9375rem; }
 .contact-option { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-.contact-option .contact-detail { margin: 18px 0 26px; border-left: 2px solid #ad6c51; padding-left: 16px; flex: 1; }
+/* Keep the accent line on the content; transfer equal-height spacing to the CTA. */
+.contact-option .contact-detail { margin: 18px 0 26px; border-left: 2px solid #ad6c51; padding-left: 16px; flex: 0 1 auto; }
+.contact-option > .action { margin-top: auto; }
 .contact-option .booking-hint { font-size: .9375rem; line-height: 1.55; margin-top: 12px; }
 .phone-number { white-space: nowrap; user-select: all; }
 .copy-phone {
