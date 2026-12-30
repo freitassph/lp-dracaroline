@@ -33,5 +33,24 @@ for (const code of ['p01', 'p02']) {
   const url = bookingUrl('inPerson', bookingSource(query, ''));
   assert.doesNotMatch(url, /PRIVATE|p01|p02|utm_|gclid/);
 }
+const campinas = { ...paid, campaign_name: 'p01' };
+const p01 = prefix + '&utm_campaign=p01';
+for (const [creative, label] of [['835334751499', 'a1'], ['836304981830', 'a2']]) {
+  const suffix = '&utm_content=' + creative;
+  const query = p01 + suffix + '&gclid=PRIVATE&utm_term=PRIVATE';
+  cases.push([query, { ...campinas, campaign_content: label }]);
+  cases.push([prefix + '&utm_campaign=p02' + suffix, { ...paid, campaign_name: 'p02' }]);
+  cases.push([p01 + suffix + suffix, campinas]);
+  cases.push([prefix + suffix, paid]);
+  cases.push([p01 + suffix + '&fbclid=PRIVATE', {}]);
+  for (const mode of ['inPerson', 'online']) {
+    const url = bookingUrl(mode, bookingSource(query, ''));
+    assert.equal(url, bookingUrl(mode, 'googleAds'));
+    assert.ok(!url.includes(creative));
+  }
+}
+for (const input of ['PRIVATE', '835334751499X', '{creative}', 'constructor', 'a1', '', '123']) {
+  cases.push([p01 + '&utm_content=' + input, campinas]);
+}
 for (const [search, expected] of cases) assert.deepEqual(campaignFields(search), expected, search);
 console.log('Atribuição validada em %d cenários.', cases.length);

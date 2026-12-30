@@ -130,7 +130,6 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   text-align: center;
   transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
 }
-.header-whatsapp { display: none; }
 .action .icon { width: 18px; height: 18px; transition: transform 320ms var(--ease-out); }
 .action--primary { color: #fff9f0; background: var(--accent); border-color: var(--accent); }
 .action--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
@@ -246,8 +245,6 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 }
 
 @media (max-width: 825px) {
-  .header-contact { display: none; }
-  .header-whatsapp { display: inline-flex; }
   .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 112px; min-height: auto; }
   .hero-content { padding-bottom: 0; }
   .hero h1 { font-size: clamp(3.6rem, 10.4vw, 6.6rem); }
@@ -530,6 +527,13 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
 .contact-option .action { min-height: 52px; height: auto; }
 .contact-option:target { box-shadow: 0 0 0 2px var(--accent); }
 .questions details[open] summary { margin-bottom: 16px; }
+/* Keep the sending instruction above the address link when the actions wrap. */
+@media (max-width: 767px), (min-width: 826px) and (max-width: 1023px) {
+  .hero .hero-actions { display: contents; }
+  .hero .hero-actions .quiet-link { order: 1; align-self: center; }
+  .hero .hero-actions .action { min-height: 49px; font-size: .875rem; width: 100%; }
+  .hero .booking-guide { font-size: .875rem; margin-top: 6px; }
+}
 @media (max-width: 767px) {
   .hero { gap: 14px; }
   .hero h1 { margin: 12px 0; }
@@ -537,10 +541,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   .hero-identity p:first-child { font-size: .875rem; }
   .hero-identity p + p { font-size: .8125rem; }
   .hero .hero-summary { margin-bottom: 14px; }
-  .hero .hero-actions .action { min-height: 49px; font-size: .875rem; width: 100%; }
-  .hero .hero-actions { width: 100%; gap: 10px; justify-content: center; }
   .hero .hero-actions .quiet-link { font-size: .875rem; }
-  .hero .booking-guide { font-size: .875rem; margin-top: 6px; }
   .contact-option .action { width: 100%; padding-block: 13px; }
   .contact-option .contact-detail { margin: 16px 0 22px; }
 }
@@ -555,9 +556,15 @@ h1 em, h2 em { color: var(--accent); font-weight: 400; }
   .hero { padding-top: 86px; }
   .hero h1 { font-size: 2.85rem; margin-block: 7px; }
   .hero .hero-summary { margin-bottom: 8px; }
-  .hero-identity { margin-bottom: 10px; padding: 0 0 9px; }
+  .hero-identity { margin-bottom: 8px; padding: 0 0 5px; }
   .hero-identity .identity-mark { display: none; }
   .hero .hero-actions .action { padding-inline: 6px; gap: 5px; }
+}
+@media (max-width: 390px) and (max-height: 590px) {
+  .hero { padding-top: 79px; }
+  .hero h1 { font-size: 2.55rem; margin-block: 5px; }
+  .hero .booking-guide { line-height: 1.32; text-wrap: wrap; }
+  .cookie-notice { padding-block: 7px; }
 }
 @media (max-width: 355px) {
   .contact-option h3 { font-size: 1.7rem; }

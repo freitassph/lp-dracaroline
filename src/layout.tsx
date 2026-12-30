@@ -35,7 +35,7 @@ export function BookingAction({ children, mode, button }: {
   mode: BookingMode;
   button: BookingButton;
 }) {
-  const headerClass = button === 'header' ? ' header-action header-whatsapp' : '';
+  const headerClass = button === 'header' ? ' header-action' : '';
   return (
     <a className={`action action--primary booking-action${headerClass}`} data-booking-button={button}
       target="_blank" href={bookingUrl(mode)}
@@ -55,9 +55,11 @@ export function Header({ home }: { home: boolean }) {
           <Brand href={`${prefix}#inicio`} />
           <nav className="desktop-nav" aria-label="Navegação principal">
             {menuItems.map(({ label, href }) => <a href={prefix + href} key={href}>{label}</a>)}
+            {home && <a className="header-action" href="#contato">Agendamento</a>}
           </nav>
-          <Action className={home ? 'header-action header-contact' : 'header-action'} href={prefix + '#contato'}>Agendamento</Action>
-          {home && <BookingAction mode="inPerson" button="header">WhatsApp</BookingAction>}
+          {home
+            ? <BookingAction mode="inPerson" button="header">WhatsApp<span className="sr-only"> para consulta presencial em Campinas</span></BookingAction>
+            : <Action className="header-action" href="/#contato">Agendamento</Action>}
           <button type="button" className="menu-toggle icon-button enhanced" data-open-menu aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="site-menu">
             <Icon name="menu" />
           </button>

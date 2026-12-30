@@ -12,11 +12,11 @@ const result = await build({
 });
 const { code } = result[0].output[0];
 
-function simulate({ analytics = false, ads = false, path = '/', referrer = '', campaign = 'p01', host = origin }) {
+function simulate({ analytics = false, ads = false, path = '/', referrer = '', campaign = 'p01', host = origin, content = '' }) {
   const scripts = [];
   const location = {
     pathname: path, origin: host, hash: '',
-    search: '?utm_source=google&utm_medium=cpc&utm_campaign=' + campaign + '&gclid=PRIVATE&utm_term=PRIVATE',
+    search: '?utm_source=google&utm_medium=cpc&utm_campaign=' + campaign + '&gclid=PRIVATE&utm_term=PRIVATE' + content,
     reload() { this.reloaded = true; },
   };
   const sandbox = {
@@ -66,7 +66,7 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
   }
   const events = commands.filter(([key]) => key === 'event');
   const configs = commands.filter(([key]) => key === 'config');
-  assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial/);
+  assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial|835334751499|836304981830/);
   const count = events.length;
   applyMeasurement({ analytics: false, ads: false }, true);
   trackBookingClick('hero');
@@ -83,6 +83,15 @@ const adsOnly = simulate({ ads: true });
 assert.equal(adsOnly.scripts.length, 1);
 assert.match(adsOnly.configs[0][1], /^AW-/);
 assert.equal(adsOnly.events.length, 0);
+for (const [creative, label] of [['835334751499', 'a1'], ['836304981830', 'a2'], ['PRIVATE', undefined]]) {
+  for (const analytics of [false, true]) {
+    const { configs, events } = simulate({ analytics, ads: true, content: '&utm_content=' + creative });
+    const ga = configs.find(([, dest]) => dest === id);
+    assert.equal(ga?.[2].campaign_content, analytics ? label : undefined);
+    assert.equal(events[0]?.[2].campaign_content, analytics ? label : undefined);
+    assert.equal(configs.find(([, dest]) => dest.startsWith('AW-'))[2].campaign_content, undefined);
+  }
+}
 for (const campaign of ['p01', 'p02']) {
   for (const ads of [false, true]) {
     const { scripts, events, configs } = simulate({ analytics: true, ads, campaign });

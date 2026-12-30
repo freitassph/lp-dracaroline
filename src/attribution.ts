@@ -9,6 +9,17 @@ const channels = {
   perplexity: ['referral'],
 } as const;
 
+// These numbers identify the two ads, never an individual click. Only coarse
+// labels are allowed in Analytics, even if the address contains arbitrary text.
+function campinasContent(params: URLSearchParams) {
+  const contents = params.getAll('utm_content');
+  if (contents.length !== 1) return;
+  switch (contents[0]) {
+    case '835334751499': return 'a1';
+    case '836304981830': return 'a2';
+  }
+}
+
 export function campaignFields(search: string) {
   const params = new URLSearchParams(search);
   if (params.getAll('utm_source').length > 1 || params.getAll('utm_medium').length > 1) return {};
@@ -17,10 +28,12 @@ export function campaignFields(search: string) {
   if (bookingSource(search, '') === 'googleAds') {
     const codes = params.getAll('utm_campaign');
     const code = codes.length === 1 ? codes[0] : null;
+    const content = code === 'p01' ? campinasContent(params) : undefined;
     return {
       campaign_source: 'google',
       campaign_medium: 'cpc',
       ...(code === 'p01' || code === 'p02' ? { campaign_name: code } : {}),
+      ...(content ? { campaign_content: content } : {}),
     };
   }
   if (['gclid', 'gbraid', 'wbraid'].some(key => params.get(key)?.trim())) return {};
