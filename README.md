@@ -25,6 +25,17 @@ npm run check
 
 ## Aceite e operação
 
+### Publicação na Cloudflare
+
+O Worker `caroline-aires` da conta Veanio entrega os arquivos estáticos e usa o binding privado D1 `DB` para os totais de entrada. O banco é `caroline-entregas`. O esquema está em `server/schema.sql`. Nunca recrie o banco em uma atualização.
+
+1. Valide o SHA de main em diretório limpo com Node 24, `npm ci --ignore-scripts`, o identificador público de audiência aprovado em `VITE_GA4_MEASUREMENT_ID` e `npm run check`. O hook anterior ao push continua obrigatório. Não publique uma saída gerada sem o identificador de produção.
+2. No plugin oficial Cloudflare, confira a conta, o Worker e os bindings existentes. Abra uma sessão de upload de Static Assets com os arquivos de `dist/` apenas. Envie os grupos pedidos como multipart em base64, com o tipo MIME de cada arquivo. O identificador de conteúdo usado na implantação inicial são os primeiros 32 caracteres hexadecimais de SHA-256 da extensão incluindo o ponto seguida dos bytes do arquivo.
+3. Publique a versão com o JWT final da sessão e `dist-worker/worker.mjs` como módulo principal, data de compatibilidade 2026-10-01 e `nodejs_compat`. Mantenha o binding `ASSETS`, `run_worker_first: true`, `html_handling: none` e `not_found_handling: 404-page`. Não ative logs de URLs da campanha. Não envie o repositório, chaves ou arquivos de ambiente como assets.
+4. Confira pelo domínio o cabeçalho `X-Caroline-Origin: workers`, o hash dos arquivos, a rota de privacidade, o redirecionamento de www com parâmetros preservados e o acesso privado da auditoria. O push sozinho não comprova a atualização do Worker. Em regressão, republique a versão Cloudflare previamente validada mantendo o D1.
+
+O contador usa incremento SQL atômico por data de Brasília e campanha. Não há limite de 28 entradas. O diagnóstico assinado testa 40 incrementos em lote com chave isolada e remoção transacional. Não dispare cliques pagos para testar. O adaptador Vercel continua disponível durante a propagação de DNS e a reversão.
+
 A origem pública configurada é `https://dracarolineaires.com.br/`. A home é a única URL no sitemap. Leituras e páginas legais são navegáveis e usam `noindex, follow`. A medição começa desligada. Quando o stream aprovado for configurado no domínio oficial, o aviso oferece consentimento, recusa e revisão das preferências. A documentação descreve a operação do stream e da Meta Ads.
 
 - [Produto, conteúdo e fontes](docs/01-produto-e-conteudo.md)

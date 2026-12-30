@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { BlobPreconditionFailedError } from '@vercel/blob';
-import { campaign, counter, dayBR, LIMIT } from '../server/entregas.js';
+import { campaign, counter, dayBR } from '../server/entregas.js';
 import { route } from '../middleware.js';
 
 const host = 'https://dracarolineaires.com.br';
@@ -95,8 +95,6 @@ test('does not overwrite concurrent updates, retry uncertain writes or hide corr
   await Promise.all([1,2,3].map(() => meter.record(day,'p01')));
   await Promise.all([1,2,3].map(() => meter.record(day,'p01')));
   assert.equal((await meter.report(day)).totais.p01, 6);
-  for (let i = 6; i < LIMIT+1; i++) await meter.record(day,'p01');
-  assert.equal((await meter.report(day)).totais.p01, LIMIT);
   let calls = 0;
   const uncertain = counter({...storage,put:async () => {calls++;throw new Error('offline');}});
   await assert.rejects(uncertain.record(day,'p02'), /offline/);
@@ -105,6 +103,86 @@ test('does not overwrite concurrent updates, retry uncertain writes or hide corr
   await assert.rejects(meter.report(day), /Unexpected/);
   await assert.rejects(meter.record(day,'p01'), /Unexpected/);
   assert.throws(() => meter.record(day,'bad'), /Invalid/);
+});
+
+test('does not truncate a day at 28, even across workers or the turn of the month', async () => {
+  const {storage,items} = fixture();
+  const meter = counter(storage);
+  const last = '2026-12-31';
+  const first = '2027-01-01';
+  // Resume the existing daily format without migrating or resetting its value.
+  items.set('entregas/v1/' + last + '/p01.json', {body:'{"total":27}',etag:'initial'});
+  for (const n of [28,29]) {
+    await meter.record(last,'p01');
+    assert.equal((await meter.report(last)).totais.p01,n);
+  }
+  for (let i = 29; i < 40; i++) await meter.record(last,'p01');
+  assert.deepEqual((await meter.report(last)).totais,{p01:40,p02:null});
+  await Promise.all([meter, counter(storage), counter(storage)].map(m => m.record(last,'p01')));
+  await meter.record(last,'p02');
+  await meter.record(first,'p01');
+  assert.deepEqual((await meter.report(last)).totais,{p01:43,p02:1});
+  assert.deepEqual((await meter.report(first)).totais,{p01:1,p02:null});
+  assert.equal(dayBR(Date.parse('2027-01-01T02:59:59Z')),last);
+  assert.equal(dayBR(Date.parse('2027-01-01T03:00:00Z')),first);
+});
+
+test('coalesces a burst inside one worker without mixing campaign totals',async () => {
+  const {storage} = fixture();
+  let writes = 0;
+  const meter = counter({...storage,put:async (...args) => {
+    writes++;
+    return storage.put(...args);
+  }});
+  await Promise.all(Array.from({length:100},(_,i) => meter.record(day,i < 60 ? 'p01':'p02')));
+  assert.deepEqual((await meter.report(day)).totais,{p01:60,p02:40});
+  assert.equal(writes,2);
+});
+
+test('does not replay a failed batch or drop the next one',async () => {
+  const {storage} = fixture();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let started;
+  const firstWrite = new Promise(resolve => { started = resolve; });
+  let calls = 0;
+  const meter = counter({...storage,put:async (...args) => {
+    if (++calls === 1) {
+      started();
+      await gate;
+      throw new Error('uncertain');
+    }
+    return storage.put(...args);
+  }});
+  const a = meter.record(day,'p01');
+  await firstWrite;
+  const b = meter.record(day,'p01');
+  const c = meter.record(day,'p01');
+  release();
+  await assert.rejects(a,/uncertain/);
+  await Promise.all([b,c]);
+  assert.equal(calls,2);
+  assert.equal((await meter.report(day)).totais.p01,2);
+});
+
+test('uses the provider quota across days and campaigns and reports an outage without a zero',async () => {
+  const {storage} = fixture();
+  let remaining = 2;
+  const meter = counter({...storage,put:async (...args) => {
+    if (!remaining) throw new Error('quota');
+    remaining--;
+    return storage.put(...args);
+  },get:async (...args) => {
+    if (!remaining) throw new Error('quota');
+    return storage.get(...args);
+  }});
+  await meter.record('2026-12-31','p01');
+  await meter.record('2026-12-31','p02');
+  await assert.rejects(meter.record('2027-01-01','p01'),/quota/);
+  await assert.rejects(meter.report('2027-01-01'),/quota/);
+  remaining = 1;
+  assert.deepEqual((await meter.report('2026-12-31')).totais,{p01:1,p02:1});
+  assert.deepEqual((await meter.report('2027-01-01')).totais,{p01:null,p02:null});
 });
 
 const {privateKey, publicKey} = generateKeyPairSync('ed25519');
@@ -125,7 +203,7 @@ test('private, day-bound, short-lived audit access with no cached reports',async
   const res = await route(request,{},opts);
   assert.equal(res.status,200);
   assert.match(res.headers.get('cache-control'),/no-store/);
-  assert.deepEqual(await res.json(),{dia: day,limite:LIMIT,totais:{p01:null,p02:null}});
+  assert.deepEqual(await res.json(),{versao:2,dia:day,totais:{p01:null,p02:null}});
   for (const invalid of [visit(reportPath),visit(probePath),signed(reportPath,now-61000),
     signed(reportPath,now+61000),visit(reportPath.replace('30','29'),Object.fromEntries(request.headers)),
     visit(reportPath, {authorization:'Bearer nope'}),visit(reportPath,Object.fromEntries(request.headers),'POST')])

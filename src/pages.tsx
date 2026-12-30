@@ -45,7 +45,7 @@ export function PrivacyPage() {
       </section>
       <section>
         <h2>Navegação e hospedagem</h2>
-        <p>A Vercel hospeda este site. O servidor recebe informações técnicas para entregar as páginas, como endereço IP, navegador, horário e página solicitada. A hospedagem pode usá-las para segurança, diagnóstico técnico e cumprimento de obrigações aplicáveis. O site não tem cadastro, campo de sintomas ou envio de arquivos.</p>
+        <p>A Cloudflare hospeda este site. Durante a migração, a Vercel também pode entregar páginas. O servidor recebe informações técnicas como endereço IP, navegador, horário e página solicitada. A hospedagem pode usá-las para segurança, diagnóstico técnico e cumprimento de obrigações aplicáveis. O site não tem cadastro, campo de sintomas ou envio de arquivos.</p>
         <p>Para verificar se os acessos vindos dos anúncios chegam ao servidor, mantemos uma contagem privada por dia e campanha. Ela funciona sem cookies, mesmo se você recusar a medição no navegador. O contador guarda só os totais, sem IP, identificador do clique, termo de busca ou dados de contato.</p>
       </section>
       <section id="cookies">

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/render.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "check": "tsc --noEmit && node scripts/check-attribution.mjs && node scripts/check-measurement.mjs && node --test scripts/check-delivery.mjs && npm run build && node scripts/check-dist.mjs"
+    "build:cloudflare": "npm run build && node scripts/build-worker.mjs",
+    "check": "tsc --noEmit && node scripts/check-attribution.mjs && node scripts/check-measurement.mjs && node --test scripts/check-delivery.mjs && node scripts/check-cloudflare.mjs && npm run build:cloudflare && node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@vercel/blob": "3.0.1",
