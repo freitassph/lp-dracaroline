@@ -55,9 +55,7 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
     const globals = beforeInit.find(([key]) => key === 'set')?.[1];
     assert.ok(globals);
     assert.doesNotMatch(JSON.stringify(globals), /campaign_|p01|p02/);
-    if (analytics) {
-      assert.equal(globals.send_page_view, false, 'Disable the implicit hit before Google tag startup');
-    }
+    assert.equal(globals.send_page_view, false, 'Suppress implicit GA views even when Ads initializes first');
     const adsSetup = commands.find(([key, destination]) => key === 'config' && destination.startsWith('AW-'));
     if (adsSetup) {
       assert.doesNotMatch(JSON.stringify(adsSetup), /campaign_|p01|p02/);
@@ -121,8 +119,46 @@ for (const campaign of ['p01', 'p02']) {
     }
   }
 }
+// An additional opt-in must keep the original document, without a second view.
+for (const first of ['ads', 'analytics']) {
+  const scripts = [];
+  const location = {
+    origin, pathname: '/', hash: '',
+    search: '?utm_source=google&utm_medium=cpc&utm_campaign=p01&utm_content=835334751499&gclid=PRIVATE',
+    reload() { this.reloaded = true; },
+  };
+  const env = {
+    window: {}, location, URL, URLSearchParams,
+    history: { replaceState(_state, _title, url) { assert.equal(url, '/'); location.search = ''; } },
+    document: {
+      cookie: '', referrer: '', querySelector: s => s === '[data-home]',
+      createElement: () => ({}), head: { append(script) { scripts.push(script.src); } },
+    },
+  };
+  runInNewContext(code, env);
+  const apply = env.adapter.applyMeasurement;
+  apply({ analytics: first === 'analytics', ads: first === 'ads' }, true);
+  assert.equal(location.search, '');
+  const events = () => env.window.dataLayer.filter(c => c[0] === 'event' && c[1] === 'page_view');
+  assert.equal(events().length, first === 'analytics' ? 1 : 0);
+  apply({ analytics: true, ads: true }, true);
+  apply({ analytics: true, ads: true }, true);
+  assert.equal(location.reloaded, undefined, 'Expanding consent must not reload a scrubbed URL');
+  assert.equal(scripts.length, 1);
+  assert.equal(events().length, 1);
+  assert.equal(events()[0][2].campaign_name, 'p01');
+  assert.equal(events()[0][2].campaign_content, 'a1');
+  const configs = env.window.dataLayer.filter(c => c[0] === 'config');
+  assert.equal(configs.length, 2);
+  assert.doesNotMatch(JSON.stringify(configs.find(c => c[1].startsWith('AW-'))), /campaign_|p01|PRIVATE|a1/);
+  assert.doesNotMatch(JSON.stringify(env.window.dataLayer), /PRIVATE|gclid|utm_|835334751499/);
+  apply({ analytics: true, ads: false }, true);
+  assert.equal(location.reloaded, true, 'Withdrawal should discard the old runtime');
+  env.adapter.trackBookingClick('hero');
+  assert.equal(env.window.dataLayer.filter(c => c[0] === 'event').length, 1);
+}
 // Exercise active, obscured, off-screen and withdrawn states with no network.
-function checkReady(visibility, analytics) {
+function checkReady(visibility, analytics, navigation = 'navigate', campaign = 'p01') {
   const frames = new Map();
   const listeners = {};
   let nextId = 0;
@@ -137,7 +173,9 @@ function checkReady(visibility, analytics) {
     signal.addEventListener('abort', () => delete listeners[name]);
   };
   const env = {
-    location: { origin, pathname: '/', search: '', hash: '', reload() {} },
+    location: { origin, pathname: '/', search: '?utm_source=google&utm_medium=cpc&utm_campaign=' + campaign, hash: '', reload() {} },
+    history: { replaceState() { env.location.search = ''; } },
+    performance: { getEntriesByType: name => name === 'navigation' && navigation ? [{ type: navigation }] : [] },
     window: { addEventListener }, AbortController, URL, URLSearchParams,
     requestAnimationFrame(fn) { frames.set(++nextId, fn); return nextId; },
     cancelAnimationFrame(key) { frames.delete(key); },
@@ -165,6 +203,7 @@ function checkReady(visibility, analytics) {
   if (analytics && visibility) {
     assert.deepEqual(Array.from(events(), e => e[1]), ['page_view', 'landing_ready']);
     assert.equal(events()[1][2].send_to, id);
+    assert.equal(events()[1][2].entry_code, navigation === 'navigate' && ['p01','p02'].includes(campaign) ? campaign : undefined);
   }
   covered = false;
   for (let i = 0; i < 3; i++) {
@@ -187,5 +226,8 @@ function checkReady(visibility, analytics) {
 }
 for (const analytics of [false, true]) {
   for (const visibility of [false, true]) checkReady(visibility, analytics);
+}
+for (const nav of ['navigate','reload','back_forward','']) {
+  for (const origin of ['p01','p02','PRIVATE','p01&utm_campaign=p01']) checkReady(true, true, nav, origin);
 }
 console.log('Medição local validada, incluindo consentimento anterior, visibilidade e revogação, sem rede.');

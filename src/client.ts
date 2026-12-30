@@ -24,7 +24,9 @@ function setupMenu() {
   });
 
   const desktop = window.matchMedia('(min-width: 1101px)');
-  desktop.addEventListener('change', () => { if (desktop.matches && menu.open) menu.close(); });
+  const closeOnDesktop = () => { if (desktop.matches && menu.open) menu.close(); };
+  if (desktop.addEventListener) desktop.addEventListener('change', closeOnDesktop);
+  else desktop.addListener?.(closeOnDesktop);
 }
 
 function setupBooking() {
@@ -71,13 +73,13 @@ function setupMotion() {
 
 setupBooking();
 setupNumberCopy();
-if ('HTMLDialogElement' in window && typeof HTMLDialogElement.prototype.showModal === 'function') {
+if (typeof window.HTMLDialogElement?.prototype.showModal === 'function') {
   for (const button of document.querySelectorAll('dialog [data-close-dialog]')) {
     button.addEventListener('click', () => button.closest('dialog')?.close());
   }
 
-  setupMenu();
   document.documentElement.dataset.siteReady = 'true';
   setupPrivacy();
+  setupMenu();
 }
 setupMotion();
