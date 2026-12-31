@@ -98,6 +98,7 @@ for (const campaign of ['p01', 'p02']) {
     const ga = configs.find(([, target]) => target === id)[2];
     assert.equal(ga.send_page_view, false);
     assert.equal(ga.campaign_name, campaign);
+    assert.equal(ga.campaign_id, campaign === 'p01' ? '24655474451' : undefined);
     assert.equal(ga.campaign_source, 'google');
     assert.equal(ga.campaign_medium, 'cpc');
     assert.equal(events[0][1], 'page_view');
@@ -112,6 +113,7 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(events[0][2].campaign_source, 'google');
     assert.equal(events[0][2].campaign_medium, 'cpc');
     assert.equal(events[0][2].campaign_name, campaign);
+    assert.equal(events[0][2].campaign_id, ga.campaign_id);
     for (const [, , fields] of events) {
       assert.equal(fields.send_to, id);
       assert.equal(fields.page_location, origin + '/');

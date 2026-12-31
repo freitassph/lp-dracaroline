@@ -14,6 +14,15 @@ const visit = (query = source, headers = {}, method = 'GET') => new Request(new 
     'sec-fetch-site': 'cross-site', ...headers },
 });
 
+test('Campinas chega ao contador com o vínculo anterior ou o ID conferido, sem inferência em conflito', () => {
+  assert.equal(campaign(visit()), 'p01');
+  assert.equal(campaign(visit(source + '&utm_id=24655474451')), 'p01');
+  assert.equal(campaign(visit(source.replace('p01', 'c-24655474451') + '&utm_id=24655474451')), 'p01');
+  for (const extra of ['&utm_id=12345', '&utm_id=24655474451&utm_id=24655474451', '&fbclid=PRIVATE']) {
+    assert.equal(campaign(visit(source + extra)), undefined);
+  }
+});
+
 function fixture() {
   const items = new Map();
   let version = 0;

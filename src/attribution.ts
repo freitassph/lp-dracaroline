@@ -5,9 +5,13 @@ const channels = {
   bing: ['cpc', 'organic'],
   instagram: ['paid_social', 'social'],
   facebook: ['paid_social', 'social'],
+  meta: ['paid_social'],
   chatgpt: ['referral'],
   perplexity: ['referral'],
 } as const;
+
+// The only verified mapping is the Campinas campaign. Never forward a URL value as an ID.
+const campinasId = '24655474451';
 
 // These numbers identify the two ads, never an individual click. Only coarse
 // labels are allowed in Analytics, even if the address contains arbitrary text.
@@ -27,11 +31,16 @@ export function campaignFields(search: string) {
   // Read before the URL is scrubbed. No raw click ID or untrusted campaign label leaves the page.
   if (bookingSource(search, '') === 'googleAds') {
     const codes = params.getAll('utm_campaign');
-    const code = codes.length === 1 ? codes[0] : null;
+    const ids = params.getAll('utm_id');
+    const idConfirmed = ids.length === 1 && ids[0] === campinasId;
+    const code = codes.length !== 1 ? null
+      : ids.length === 0 ? codes[0]
+      : idConfirmed && (codes[0] === 'p01' || codes[0] === 'c-' + campinasId) ? 'p01' : null;
     const content = code === 'p01' ? campinasContent(params) : undefined;
     return {
       campaign_source: 'google',
       campaign_medium: 'cpc',
+      ...(code === 'p01' ? { campaign_id: campinasId } : {}),
       ...(code === 'p01' || code === 'p02' ? { campaign_name: code } : {}),
       ...(content ? { campaign_content: content } : {}),
     };
@@ -43,6 +52,7 @@ export function campaignFields(search: string) {
 
   const approvedMedia: readonly string[] = channels[source as keyof typeof channels];
   const medium = params.get('utm_medium')?.toLowerCase();
+  if (source === 'meta' && medium !== 'paid_social') return {};
   if (medium !== undefined && !approvedMedia.includes(medium)) return {};
   return {
     campaign_source: source,

@@ -52,3 +52,9 @@ A página é da médica individual. Os arts. 4º e 6º da Resolução CFM 2.336/
 Arquitetura proposta com React/Vite e HTML estático pré-renderizado, um módulo curto de interação, nenhum banco ou endpoint de coleta. Fontes e retrato locais reduzem requisições a terceiros. O build gera HTML de erro e nenhum rewrite abrangente. Cabeçalhos restringem execução externa ao caso GA4 opt-in, embeds, formulários e permissões. Revisão estática e verificação de dependências são defensivas e limitadas ao projeto. O rollback de publicação, quando autorizado, usa a última revisão estável no provedor. O licenciamento, a revisão da profissional e a validação de fornecedor integram o aceite público.
 
 [CFM · Publicidade médica](https://sistemas.cfm.org.br/normas/visualizar/resolucoes/BR/2023/2336) · [CFM · Telemedicina](https://sistemas.cfm.org.br/normas/visualizar/resolucoes/BR/2022/2314) · [Ministério da Saúde · SAMU 192](https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192)
+
+## Vínculo da campanha com o Sistema
+
+Campinas aceita o marcador anterior `p01` e o par `utm_campaign=c-24655474451&utm_id=24655474451` com Google e CPC. Só esse vínculo confirmado produz `campaign_id` fixo na configuração do GA4 e no primeiro evento de página após consentimento. O servidor continua usando apenas o código curto no agregado diário. O piloto de Sumaré permanece separado, sem ID inferido. Parâmetros conflitantes ou repetidos não identificam a campanha. Meta com `paid_social` indica somente o canal até a conferência do vínculo. Não inclua identificadores ou termos de busca no WhatsApp.
+
+Para conferir em uma nova visita, siga a entrada no servidor, a página pronta, o botão visível e o clique em sessões do mesmo período e propriedade. A conversa depende de confirmação do atendimento. O agregado de entradas inclui visitas sem consentimento de Analytics e não mede pessoas únicas.

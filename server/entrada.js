@@ -25,6 +25,12 @@ export function campaign(request) {
   }
   if (single('utm_source') !== 'google' || single('utm_medium') !== 'cpc') return;
   const code = single('utm_campaign');
+  if (url.searchParams.has('fbclid')) return;
+  if (url.searchParams.has('utm_id')) {
+    if (single('utm_id') !== '24655474451') return;
+    if (code === 'p01' || code === 'c-24655474451') return 'p01';
+    return;
+  }
   if (codes.includes(code)) return code;
 }
 
