@@ -37,6 +37,7 @@ function gtag(..._command: unknown[]) {
 
 const bookingButtons = ['header', 'hero', 'contact_1', 'contact_2'] as const;
 export type BookingButton = typeof bookingButtons[number];
+const lastClick = new Map<BookingButton, number>();
 
 // A session can survive a reload, but the original navigation cannot be counted twice.
 // Older grants retain the existing click event without new visibility or entry fields.
@@ -52,6 +53,9 @@ export function trackBookingClick(button: string | undefined) {
   // Only emit a known position, never link text, destination or arbitrary DOM values.
   const id = bookingButtons.find(value => value === button);
   if (!id) return;
+  const now = globalThis.performance?.now?.() ?? Date.now();
+  if (now - (lastClick.get(id) ?? -Infinity) < 1200) return;
+  lastClick.set(id, now);
   gtag('event', 'booking_whatsapp_click', { ...pageFields, ...paidEntry(), button_id: id, send_to: measurementId });
 }
 

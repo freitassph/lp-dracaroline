@@ -230,6 +230,7 @@ function checkReady(visibility, analytics, navigation = 'navigate', campaign = '
     assert.doesNotMatch(JSON.stringify(fields),/wa\.me|utm_|PRIVATE|5519990143494/);
   }
   const expected = analytics ? (visibility ? 4 : 2) : 0;
+  env.adapter.trackBookingClick('hero');
   assert.equal(events().length, expected);
   apply({ analytics: false, ads: false }, true);
   env.adapter.trackBookingClick('hero');
