@@ -1,4 +1,5 @@
 import { bookingSource } from './site.ts';
+import { googleCampaign } from './google-campaigns.js';
 
 const channels = {
   google: ['cpc', 'organic'],
@@ -9,9 +10,6 @@ const channels = {
   chatgpt: ['referral'],
   perplexity: ['referral'],
 } as const;
-
-// The only verified mapping is the Campinas campaign. Never forward a URL value as an ID.
-const campinasId = '24655474451';
 
 // These numbers identify the two ads, never an individual click. Only coarse
 // labels are allowed in Analytics, even if the address contains arbitrary text.
@@ -30,18 +28,12 @@ export function campaignFields(search: string) {
 
   // Read before the URL is scrubbed. No raw click ID or untrusted campaign label leaves the page.
   if (bookingSource(search, '') === 'googleAds') {
-    const codes = params.getAll('utm_campaign');
-    const ids = params.getAll('utm_id');
-    const idConfirmed = ids.length === 1 && ids[0] === campinasId;
-    const code = codes.length !== 1 ? null
-      : ids.length === 0 ? codes[0]
-      : idConfirmed && (codes[0] === 'p01' || codes[0] === 'c-' + campinasId) ? 'p01' : null;
-    const content = code === 'p01' ? campinasContent(params) : undefined;
+    const campaign = googleCampaign(params);
+    const content = campaign?.code === 'p01' ? campinasContent(params) : undefined;
     return {
       campaign_source: 'google',
       campaign_medium: 'cpc',
-      ...(code === 'p01' ? { campaign_id: campinasId } : {}),
-      ...(code === 'p01' || code === 'p02' ? { campaign_name: code } : {}),
+      ...(campaign ? { campaign_id: campaign.id, campaign_name: campaign.code } : {}),
       ...(content ? { campaign_content: content } : {}),
     };
   }

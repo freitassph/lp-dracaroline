@@ -1,5 +1,7 @@
+import { googleCampaign } from '../src/google-campaigns.js';
+export { codes } from '../src/google-campaigns.js';
+
 const ORIGIN = 'https://dracarolineaires.com.br';
-export const codes = ['p01', 'p02'];
 
 const clock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -24,14 +26,7 @@ export function campaign(request) {
     return values.length === 1 ? values[0] : undefined;
   }
   if (single('utm_source') !== 'google' || single('utm_medium') !== 'cpc') return;
-  const code = single('utm_campaign');
-  if (url.searchParams.has('fbclid')) return;
-  if (url.searchParams.has('utm_id')) {
-    if (single('utm_id') !== '24655474451') return;
-    if (code === 'p01' || code === 'c-24655474451') return 'p01';
-    return;
-  }
-  if (codes.includes(code)) return code;
+  return googleCampaign(url.searchParams)?.code;
 }
 
 export function validDay(day) {

@@ -23,6 +23,18 @@ test('Campinas chega ao contador com o vínculo anterior ou o ID conferido, sem 
   }
 });
 
+test('Sumaré é separada de Campinas no contador, inclusive com parâmetros conflitantes', () => {
+  const sumare = source.replace('p01', 'p02');
+  assert.equal(campaign(visit(sumare)), 'p02');
+  assert.equal(campaign(visit(sumare + '&utm_id=24659730903')), 'p02');
+  assert.equal(campaign(visit(source.replace('p01', 'c-24659730903') + '&utm_id=24659730903')), 'p02');
+  for (const url of [source + '&utm_id=24659730903', sumare + '&utm_id=24655474451',
+    sumare + '&utm_id=24659730903&utm_id=24659730903', sumare + '&utm_campaign=p02',
+    source.replace('p01', 'c-24659730903'), source.replace('p01', 'constructor')]) {
+    assert.equal(campaign(visit(url)), undefined);
+  }
+});
+
 function fixture() {
   const items = new Map();
   let version = 0;

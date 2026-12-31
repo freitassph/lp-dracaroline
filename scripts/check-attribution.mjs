@@ -27,9 +27,13 @@ const cases = [
   ['?utm_source=instagram&utm_medium=paid_social&utm_campaign=p01', { campaign_source: 'instagram', campaign_medium: 'paid_social' }],
   ['?utm_source=constructor', {}],
 ];
-for (const code of ['p01', 'p02']) {
+for (const [code, id] of [['p01', '24655474451'], ['p02', '24659730903']]) {
   const query = prefix + '&utm_campaign=' + code + '&gclid=PRIVATE&utm_term=PRIVATE';
-  cases.push([query, { ...paid, campaign_name: code, ...(code === 'p01' ? { campaign_id: '24655474451' } : {}) }]);
+  const expected = { ...paid, campaign_name: code, campaign_id: id };
+  cases.push([query, expected], [query + '&utm_id=' + id, expected],
+    [prefix + '&utm_campaign=c-' + id + '&utm_id=' + id, expected],
+    [prefix + '&utm_campaign=c-' + id, paid],
+    [query + '&utm_id=' + id + '&utm_id=' + id, paid]);
   const url = bookingUrl('inPerson', bookingSource(query, ''));
   assert.doesNotMatch(url, /PRIVATE|p01|p02|utm_|gclid/);
 }
@@ -40,13 +44,16 @@ cases.push([p01 + '&utm_id=24655474451', campinas],
   [p01 + '&utm_id=PRIVATE', paid],
   [p01 + '&utm_id=24655474451&utm_id=24655474451', paid],
   [prefix + '&utm_campaign=p02&utm_id=24655474451', paid],
+  [prefix + '&utm_campaign=p01&utm_id=24659730903', paid],
+  [prefix + '&utm_campaign=c-24659730903&utm_id=24655474451', paid],
+  [prefix + '&utm_campaign=constructor', paid],
   ['?utm_source=meta', {}],
   ['?utm_source=meta&utm_medium=paid_social&utm_id=PRIVATE', { campaign_source: 'meta', campaign_medium: 'paid_social' }]);
 for (const [creative, label] of [['835334751499', 'a1'], ['836304981830', 'a2']]) {
   const suffix = '&utm_content=' + creative;
   const query = p01 + suffix + '&gclid=PRIVATE&utm_term=PRIVATE';
   cases.push([query, { ...campinas, campaign_content: label }]);
-  cases.push([prefix + '&utm_campaign=p02' + suffix, { ...paid, campaign_name: 'p02' }]);
+  cases.push([prefix + '&utm_campaign=p02' + suffix, { ...paid, campaign_name: 'p02', campaign_id: '24659730903' }]);
   cases.push([p01 + suffix + suffix, campinas]);
   cases.push([prefix + suffix, paid]);
   cases.push([p01 + suffix + '&fbclid=PRIVATE', {}]);

@@ -59,6 +59,13 @@ Arquitetura proposta com React/Vite e HTML estático pré-renderizado, um módul
 
 ## Vínculo da campanha com o Sistema
 
-Campinas aceita o marcador anterior `p01` e o par `utm_campaign=c-24655474451&utm_id=24655474451` com Google e CPC. Só esse vínculo confirmado produz `campaign_id` fixo na configuração do GA4 e no primeiro evento de página após consentimento. O servidor continua usando apenas o código curto no agregado diário. O piloto de Sumaré permanece separado, sem ID inferido. Parâmetros conflitantes ou repetidos não identificam a campanha. Meta com `paid_social` indica somente o canal até a conferência do vínculo. Não inclua identificadores ou termos de busca no WhatsApp.
+Em 31/12/2026, as opções de URL de cada campanha no Google Ads confirmaram os dois vínculos abaixo. Use o sufixo efetivo do anúncio para a conferência. O fim do nome interno da campanha não determina a cidade.
+
+| Praça | Código de entrada | ID da campanha | Criativo |
+| --- | --- | --- | --- |
+| Campinas | `p01` | `24655474451` | Apenas os dois anúncios conferidos, como `a1` e `a2` |
+| Sumaré | `p02` | `24659730903` | Sem identificação individual no sufixo |
+
+Com Google e CPC, o site reconhece o código curto ou o par `utm_campaign=c-<id>&utm_id=<id>`. O servidor e o navegador consultam a mesma lista em `src/google-campaigns.js`. O contador agrega pelo código curto. O GA4 só recebe o ID fixo com consentimento de audiência. Um identificador conflitante, repetido ou desconhecido não identifica a campanha. Meta com `paid_social` identifica só o canal até a conferência do vínculo. Não inclua identificadores ou termos de busca no WhatsApp.
 
 Para conferir em uma nova visita, siga a entrada no servidor, a página pronta, o botão visível e o clique em sessões do mesmo período e propriedade. A conversa depende de confirmação do atendimento. O agregado de entradas inclui visitas sem consentimento de Analytics e não mede pessoas únicas.
