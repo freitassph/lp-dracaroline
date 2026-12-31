@@ -6,23 +6,23 @@ import config from '../vercel.json' with { type: 'json' };
 // Run the production tag adapter in memory. No browser profile, cookies or network.
 const id = 'G-TEST1234';
 const origin = 'https://dracarolineaires.com.br';
-const pageDestination = 'AW-18627031589/WdF1CNjz-dAdEKXkh7JF';
 const policy = config.headers.flatMap(rule => rule.headers).find(h => h.key === 'Content-Security-Policy').value;
-const connections = policy.split(';').map(s => s.trim()).find(s => s.startsWith('connect-src ')).split(/\s+/);
-assert.deepEqual(connections.filter(url => /googlesyndication|google\.com\/pagead|^https:\/\/www\.google\.com\/?$/.test(url)).sort(), [
-  'https://pagead2.googlesyndication.com/ccm/collect',
-  'https://pagead2.googlesyndication.com/pagead/conversion/18627031589/',
-  'https://www.google.com/pagead/uconversion/18627031589/',
-]);
+// A legacy advertising grant must never reopen an Ads route, even for an image beacon.
+assert.doesNotMatch(policy, /pagead|googlesyndication|googleadservices|doubleclick|https:\/\/www\.google\.com(?:[\s;/]|$)/);
+assert.match(policy, /connect-src https:\/\/\*\.google-analytics\.com/);
 
-function checkAdsView(events, count) {
-  const views = events.filter(([, name]) => name === 'conversion');
-  assert.equal(views.length, count);
-  for (const [, , fields] of views) {
-    assert.deepEqual({ ...fields }, {
-      send_to: pageDestination, page_location: origin + '/', page_title: 'Página inicial',
-      page_referrer: '', value: 0, currency: 'BRL', restricted_data_processing: true,
-    });
+function checkAudienceOnly(commands) {
+  assert.doesNotMatch(JSON.stringify(commands), /AW-|conversion|googlesyndication|pagead|doubleclick/);
+  for (const [command, , fields] of commands) {
+    if (command === 'consent') {
+      assert.equal(fields.ad_storage, 'denied');
+      assert.equal(fields.ad_user_data, 'denied');
+      assert.equal(fields.ad_personalization, 'denied');
+    }
+    if (command === 'event') {
+      assert.equal(fields.send_to, id);
+      assert.equal(fields.page_title, 'Página inicial');
+    }
   }
 }
 const result = await build({
@@ -75,16 +75,12 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
     const globals = beforeInit.find(([key]) => key === 'set')?.[1];
     assert.ok(globals);
     assert.doesNotMatch(JSON.stringify(globals), /campaign_|p01|p02/);
-    assert.equal(globals.send_page_view, false, 'Suppress implicit GA views even when Ads initializes first');
-    const adsSetup = commands.find(([key, destination]) => key === 'config' && destination.startsWith('AW-'));
-    if (adsSetup) {
-      assert.doesNotMatch(JSON.stringify(adsSetup), /campaign_|p01|p02/);
-      assert.equal(adsSetup[2].send_page_view, false, 'Use the explicit secondary home action only');
-    }
+    assert.equal(globals.send_page_view, false);
+    assert.deepEqual(scripts, ['https://www.googletagmanager.com/gtag/js?id=' + id]);
   }
   const events = commands.filter(([key]) => key === 'event');
   const configs = commands.filter(([key]) => key === 'config');
-  checkAdsView(events, Number(configs.some(([, dest]) => dest.startsWith('AW-'))));
+  checkAudienceOnly(commands);
   assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial|835334751499|836304981830/);
   const count = events.length;
   applyMeasurement({ analytics: false, ads: false }, true);
@@ -98,25 +94,21 @@ for (const settings of [{}, { ads: true, referrer: 'https://example.org/PRIVATE'
   { analytics: true, ads: true, path: '/privacidade' }, { analytics: true, ads: true, host: 'https://preview.invalid' }]) {
   assert.deepEqual(simulate(settings), { scripts: [], events: [], configs: [] });
 }
-const adsOnly = simulate({ ads: true });
-assert.equal(adsOnly.scripts.length, 1);
-assert.match(adsOnly.configs[0][1], /^AW-/);
-assert.equal(adsOnly.events.length, 1);
-checkAdsView(adsOnly.events, 1);
+assert.deepEqual(simulate({ ads: true }), { scripts: [], events: [], configs: [] });
 for (const [creative, label] of [['835334751499', 'a1'], ['836304981830', 'a2'], ['PRIVATE', undefined]]) {
   for (const analytics of [false, true]) {
     const { configs, events } = simulate({ analytics, ads: true, content: '&utm_content=' + creative });
     const ga = configs.find(([, dest]) => dest === id);
     assert.equal(ga?.[2].campaign_content, analytics ? label : undefined);
     assert.equal(events[0]?.[2].campaign_content, analytics ? label : undefined);
-    assert.equal(configs.find(([, dest]) => dest.startsWith('AW-'))[2].campaign_content, undefined);
+    assert.equal(configs.length, Number(analytics));
   }
 }
 for (const campaign of ['p01', 'p02']) {
   for (const ads of [false, true]) {
     const { scripts, events, configs } = simulate({ analytics: true, ads, campaign });
     assert.equal(scripts.length, 1);
-    assert.equal(configs.length, ads ? 2 : 1);
+    assert.equal(configs.length, 1);
     const ga = configs.find(([, target]) => target === id)[2];
     assert.equal(ga.send_page_view, false);
     assert.equal(ga.campaign_name, campaign);
@@ -125,8 +117,7 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(ga.campaign_medium, 'cpc');
     assert.equal(events[0][1], 'page_view');
     assert.equal(events[0][2].button_id, undefined);
-    checkAdsView(events, Number(ads));
-    const clicks = events.slice(1).filter(([, name]) => name !== 'conversion');
+    const clicks = events.slice(1);
     assert.deepEqual(clicks.map(([, , params]) => params.button_id), ['header', 'hero', 'contact_1', 'contact_2']);
     for (const [, name, params] of clicks) {
       assert.equal(name, 'booking_whatsapp_click');
@@ -137,14 +128,14 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(events[0][2].campaign_medium, 'cpc');
     assert.equal(events[0][2].campaign_name, campaign);
     assert.equal(events[0][2].campaign_id, ga.campaign_id);
-    for (const [, , fields] of events.filter(([, name]) => name !== 'conversion')) {
+    for (const [, , fields] of events) {
       assert.equal(fields.send_to, id);
       assert.equal(fields.page_location, origin + '/');
       assert.equal(fields.page_referrer, '');
     }
   }
 }
-// An additional opt-in must keep the original document, without a second view.
+// Legacy Ads-only consent never loads a tag. Granting audience later preserves attribution.
 for (const first of ['ads', 'analytics']) {
   const scripts = [];
   const location = {
@@ -163,10 +154,10 @@ for (const first of ['ads', 'analytics']) {
   runInNewContext(code, env);
   const apply = env.adapter.applyMeasurement;
   apply({ analytics: first === 'analytics', ads: first === 'ads' }, true);
-  assert.equal(location.search, '');
-  const events = () => env.window.dataLayer.filter(c => c[0] === 'event' && c[1] === 'page_view');
+  assert.equal(location.search === '', first === 'analytics');
+  const events = () => (env.window.dataLayer ?? []).filter(c => c[0] === 'event' && c[1] === 'page_view');
   assert.equal(events().length, first === 'analytics' ? 1 : 0);
-  checkAdsView(env.window.dataLayer.filter(c => c[0] === 'event'), Number(first === 'ads'));
+  checkAudienceOnly(env.window.dataLayer ?? []);
   apply({ analytics: true, ads: true }, true);
   apply({ analytics: true, ads: true }, true);
   assert.equal(location.reloaded, undefined, 'Expanding consent must not reload a scrubbed URL');
@@ -175,15 +166,17 @@ for (const first of ['ads', 'analytics']) {
   assert.equal(events()[0][2].campaign_name, 'p01');
   assert.equal(events()[0][2].campaign_content, 'a1');
   const configs = env.window.dataLayer.filter(c => c[0] === 'config');
-  assert.equal(configs.length, 2);
-  assert.doesNotMatch(JSON.stringify(configs.find(c => c[1].startsWith('AW-'))), /campaign_|p01|PRIVATE|a1/);
+  assert.equal(configs.length, 1);
+  checkAudienceOnly(env.window.dataLayer);
   assert.doesNotMatch(JSON.stringify(env.window.dataLayer), /PRIVATE|gclid|utm_|835334751499/);
   apply({ analytics: true, ads: false }, true);
-  assert.equal(location.reloaded, true, 'Withdrawal should discard the old runtime');
+  assert.equal(location.reloaded, undefined);
+  apply({ analytics: false, ads: true }, true);
+  assert.equal(location.reloaded, true, 'Revoking audience discards the runtime even with legacy Ads consent');
   env.adapter.trackBookingClick('hero');
   const recorded = env.window.dataLayer.filter(c => c[0] === 'event');
-  checkAdsView(recorded, 1);
-  assert.equal(recorded.length, 2);
+  checkAudienceOnly(env.window.dataLayer);
+  assert.equal(recorded.length, 1);
 }
 // Exercise active, obscured, off-screen and withdrawn states with no network.
 function checkReady(visibility, analytics, navigation = 'navigate', campaign = 'p01') {

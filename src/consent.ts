@@ -1,7 +1,7 @@
-import { adsId, applyMeasurement, measurementId, type Measurement } from './analytics';
+import { applyMeasurement, measurementId, type Measurement } from './analytics';
 
-type Preference = Measurement & { version: number; expiresAt: number };
-const necessary: Measurement = { analytics: false, ads: false };
+type Preference = Measurement & { version: number; expiresAt: number; ads: boolean };
+const necessary: Measurement = { analytics: false };
 const storageKey = 'caroline-privacidade';
 const sessionKey = storageKey + '-recusa-sessao';
 const policyVersion = 5;
@@ -19,20 +19,21 @@ function readPreference(): Measurement | null {
     if (!record || typeof record.expiresAt !== 'number' || record.expiresAt <= Date.now()) return null;
     if (record.version === 2 && record.choice === 'necessary') return necessary;
     if (record.version === 3 && (record.choice === 'necessary' || record.choice === 'analytics')) {
-      return { analytics: record.choice === 'analytics', ads: false };
+      return { analytics: record.choice === 'analytics' };
     }
     if ((record.version !== 4 && record.version !== policyVersion) ||
         typeof record.analytics !== 'boolean' || typeof record.ads !== 'boolean') return null;
     // Keep previous grants and refusals. Only new choices cover button visibility.
-    return { analytics: record.analytics, ads: record.ads, visibility: record.version === policyVersion && record.analytics };
+    return { analytics: record.analytics, visibility: record.version === policyVersion && record.analytics };
   } catch {
     return null;
   }
 }
 
 function writePreference(choice: Measurement) {
+  // Store a denial in the legacy field so an older open tab cannot re-enable Ads.
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ version: policyVersion, ...choice, expiresAt: Date.now() + preferenceLifetime }));
+    localStorage.setItem(storageKey, JSON.stringify({ version: policyVersion, analytics: choice.analytics, ads: false, expiresAt: Date.now() + preferenceLifetime }));
   } catch {
     try { localStorage.removeItem(storageKey); } catch { /* Storage may have become unavailable. */ }
     return false;
@@ -45,21 +46,18 @@ export function setupPrivacy() {
   const banner = document.querySelector<HTMLElement>('[data-cookie-notice]');
   const dialog = document.querySelector<HTMLDialogElement>('#privacy-settings');
   const analyticsOption = dialog?.querySelector<HTMLInputElement>('[data-cookie-option]');
-  const adsOption = dialog?.querySelector<HTMLInputElement>('[data-ads-option]');
-  const adsRow = adsOption?.closest<HTMLElement>('label');
   const analyticsRow = analyticsOption?.closest<HTMLElement>('label');
   const options = dialog?.querySelector<HTMLElement>('[data-privacy-options]');
   const unavailable = dialog?.querySelector<HTMLElement>('[data-privacy-unavailable]');
   const saveButton = dialog?.querySelector<HTMLButtonElement>('[data-cookie-save]');
   const feedback = dialog?.querySelector<HTMLElement>('[data-privacy-feedback]');
-  if (!banner || !dialog || !analyticsOption || !adsOption || !analyticsRow || !adsRow || !options ||
+  if (!banner || !dialog || !analyticsOption || !analyticsRow || !options ||
       !unavailable || !saveButton || !feedback) return;
 
-  const canMeasure = !!measurementId || !!adsId;
+  const canMeasure = !!measurementId;
   const allowAnalytics = banner.querySelector<HTMLButtonElement>('[data-cookie-accept]');
   if (allowAnalytics) allowAnalytics.hidden = !measurementId;
   analyticsRow.hidden = !measurementId;
-  adsRow.hidden = !adsId;
   let choice = readPreference();
   if (canMeasure) {
     options.hidden = false;
@@ -69,7 +67,6 @@ export function setupPrivacy() {
 
   function renderChoice() {
     analyticsOption!.checked = !!measurementId && !!choice?.analytics;
-    adsOption!.checked = !!adsId && !!choice?.ads;
   }
   const syncPreference = () => {
     choice = readPreference();
@@ -118,9 +115,9 @@ export function setupPrivacy() {
     });
   }
 
-  allowAnalytics?.addEventListener('click', () => save({ analytics: true, ads: false }));
+  allowAnalytics?.addEventListener('click', () => save({ analytics: true }));
   banner.querySelector('[data-cookie-reject]')?.addEventListener('click', () => save(necessary));
-  saveButton.addEventListener('click', () => save({ analytics: !!measurementId && analyticsOption.checked, ads: !!adsId && adsOption.checked }));
+  saveButton.addEventListener('click', () => save({ analytics: !!measurementId && analyticsOption.checked }));
 
   window.addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) syncPreference();
