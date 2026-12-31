@@ -10,22 +10,23 @@ export function Home() {
         <div className="hero-content">
           <p className="eyebrow hero-kicker"><span /> Consulta particular para adultos</p>
           <h1 id="hero-heading">Psiquiatra em<br className="hero-break" /> <em>Campinas.</em></h1>
-          <p className="hero-summary">Consulta presencial no {site.office.name}, no {site.office.neighborhood}.</p>
+          <p className="hero-summary">Consulta presencial no <span className="office-name">{site.office.name}</span>, no {site.office.neighborhood}.</p>
           <div className="hero-identity">
             <Monogram className="identity-mark" />
             <div><p>{site.fullName}</p><p>Médica psiquiatra · {credentials}</p></div>
           </div>
+          <p className="hero-care">Na primeira consulta, a Dra. Caroline ouve sua história, considera sua saúde física e combina com você os próximos passos.</p>
           <div className="hero-actions">
-            <BookingAction mode="inPerson" button="hero">Valores e horários no WhatsApp</BookingAction>
+            <BookingAction mode="inPerson" button="hero">Consultar horários no WhatsApp</BookingAction>
             <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
-          <p className="booking-guide">Envie a mensagem pronta para a recepção. Não precisa contar o motivo da consulta.</p>
+          <p className="booking-guide">No WhatsApp, toque em Enviar. Não precisa contar o motivo da consulta.</p>
         </div>
         <figure className="portrait">
           <div className="portrait-plate">
             <picture>
               <source media="(max-width: 480px)" srcSet="/assets/caroline-aires-640.webp" />
-              <img src={site.portrait} srcSet="/assets/caroline-aires-640.webp 640w, /assets/caroline-aires-1080.webp 1080w" sizes="(max-width: 680px) 90vw, (max-width: 825px) 576px, (max-width: 1440px) 39vw, 562px" width="1080" height="1080" loading="eager" fetchPriority="high" decoding="async" alt="Dra. Caroline Aires" />
+              <img src={site.portrait} srcSet="/assets/caroline-aires-640.webp 640w, /assets/caroline-aires-1080.webp 1080w" sizes="(max-width: 825px) 31vw, (max-width: 1440px) 39vw, 562px" width="1080" height="1080" loading="eager" fetchPriority="high" decoding="async" alt="Dra. Caroline Aires" />
             </picture>
           </div>
         </figure>
@@ -90,9 +91,9 @@ function Areas() {
 }
 
 const steps = [
-  { title: 'Conte o que trouxe você', text: 'A médica escuta suas preocupações, pergunta sobre a sua história e conversa sobre o que mudou no seu dia a dia.' },
-  { title: 'Tire suas dúvidas', text: 'A partir da avaliação, vocês conversam sobre o que foi observado e as opções de cuidado que fazem sentido para você.' },
-  { title: 'Combine os próximos passos', text: 'Quando houver indicação de acompanhamento, a médica orienta como seguir e quando reavaliar o plano.' },
+  { title: 'Comece pelo que mudou', text: 'Você pode começar com um exemplo do seu dia a dia. A Dra. Caroline pergunta quando a mudança começou e como ela afeta sua rotina.' },
+  { title: 'Tire suas dúvidas', text: 'A médica explica o que observou. Você pode perguntar sobre as opções de cuidado e dizer o que seria difícil seguir na sua rotina.' },
+  { title: 'Combine os próximos passos', text: 'Se houver indicação de acompanhamento, vocês combinam o que observar até a próxima consulta e quando reavaliar o plano.' },
 ] as const;
 
 function Consultation() {
@@ -100,7 +101,7 @@ function Consultation() {
     <section className="consultation section-space frame" id="diferenciais" tabIndex={-1} aria-labelledby="consultation-heading">
       <div className="consultation-intro" data-reveal>
         <p className="eyebrow"><span /> A primeira consulta</p>
-        <h2 id="consultation-heading">O que você pode <em>esperar.</em></h2>
+        <h2 id="consultation-heading">Como é a <em>consulta?</em></h2>
         <a className="quiet-link" href="/leituras/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta <Icon name="diagonal" /></a>
       </div>
       <ol className="steps">
@@ -124,7 +125,7 @@ function Contact() {
         <div className="contact-intro" data-reveal>
           <p className="eyebrow"><span /> Agendamento</p>
           <h2 id="contact-heading">Escolha como quer <em>ser atendido.</em></h2>
-          <p>Você pode editar a mensagem antes de enviar. Aguarde a confirmação do horário pelo consultório.</p>
+          <p>Escolha a modalidade e envie a mensagem pelo WhatsApp. A recepção informa o valor e os horários. A consulta só fica marcada após a confirmação do consultório.</p>
         </div>
         <div className="contact-grid" id="contato" tabIndex={-1} role="group" aria-labelledby="contact-heading">
           <article className="contact-option" id="presencial" tabIndex={-1}>
@@ -133,7 +134,7 @@ function Contact() {
               <address><strong>{office.name}</strong><br />{office.street}<br />{office.neighborhood}, {office.city} – {office.region}<br />CEP {office.postalCode}</address>
               <a className="quiet-link" href={mapsRoute} target="_blank" rel="noopener noreferrer">Como chegar <Icon name="diagonal" /><span className="sr-only"> (abre em nova aba)</span></a>
             </div>
-            <BookingAction mode="inPerson" button="contact_1">Agendar presencial pelo WhatsApp</BookingAction>
+            <BookingAction mode="inPerson" button="contact_1">Pedir horários em Campinas</BookingAction>
             <p className="booking-hint">Se o WhatsApp não abrir, salve o número <span className="phone-number">{site.phoneLabel}</span> e escreva para a recepção.</p>
             <button className="copy-phone" type="button" data-copy-phone hidden>Copiar número</button>
             <span className="copy-result" data-copy-result role="status"></span>
@@ -141,11 +142,11 @@ function Contact() {
           <article className="contact-option" id="online" tabIndex={-1}>
             <h3>Consulta online</h3>
             <div className="contact-detail">
-              <p>Após a confirmação, você recebe as instruções de acesso. Escolha um lugar reservado para conversar.</p>
+              <p>Converse com a Dra. Caroline por videochamada em um lugar reservado.</p>
               <a className="quiet-link" href="/leituras/consulta-psiquiatrica-online">Como se preparar para a consulta online <Icon name="diagonal" /></a>
             </div>
-            <BookingAction mode="online" button="contact_2">Agendar online pelo WhatsApp</BookingAction>
-            <p className="booking-hint">A recepção combina com você o horário da videochamada.</p>
+            <BookingAction mode="online" button="contact_2">Pedir horários online</BookingAction>
+            <p className="booking-hint">A recepção envia as instruções de acesso após confirmar o horário.</p>
           </article>
         </div>
         <p className="contact-note"><Icon name="shield" /> O WhatsApp {site.phoneLabel} é para informações e horários. Reserve os detalhes da sua saúde para a consulta.</p>
@@ -178,7 +179,7 @@ function Readings() {
 }
 
 const questions = [
-  { question: 'Qual é o valor da consulta particular em Campinas?', answer: 'A recepção informa o valor e os horários disponíveis pelo WhatsApp. Você pode perguntar antes de decidir se quer agendar.' },
+  { question: 'Qual é o valor da consulta particular em Campinas?', answer: 'A recepção informa o valor pelo WhatsApp. Você pode perguntar antes de decidir se quer marcar, sem explicar o motivo da consulta.' },
   { question: 'Onde fica o consultório em Campinas?', answer: `O atendimento presencial acontece no ${site.office.name}, na ${site.office.street}, ${site.office.neighborhood}, em Campinas (SP), CEP ${site.office.postalCode}.` },
   { question: 'Como consultar horários em Campinas?', answer: `Para consultar valores e horários no Espaço Núr, envie uma mensagem pelo WhatsApp ${site.phoneLabel}. A recepção confirma o agendamento. Não é preciso contar o motivo da consulta por mensagem.` },
   { question: 'Como funciona a consulta online?', answer: 'O atendimento acontece por videochamada. Após confirmar o horário, a equipe envia as orientações de acesso. A médica avalia se a modalidade online é adequada e orienta quando o presencial for necessário.' },

@@ -19,7 +19,7 @@ export const site = {
   portrait: '/assets/caroline-aires-1080.webp',
   socialImage: '/assets/og-caroline.png',
   title: 'Psiquiatra em Campinas | Dra. Caroline Aires',
-  description: 'Consulta particular para adultos com a Dra. Caroline Aires no Espaço Núr, Parque Taquaral, em Campinas, ou online. Consulte valores e horários pelo WhatsApp.',
+  description: 'Psiquiatria particular para adultos no Espaço Núr, Parque Taquaral, em Campinas. Conheça a Dra. Caroline Aires e consulte horários pelo WhatsApp.',
 } as const;
 
 const whatsappBase = `https://wa.me/${site.phone}`;
@@ -56,7 +56,7 @@ export function bookingSource(search: string, referrer: string): Source {
 
 export function bookingUrl(mode: BookingMode, source: Source = 'site') {
   if (source === 'googleAds' && mode === 'inPerson') {
-    return whatsappBase + '?text=' + encodeURIComponent('Olá! ' + introductions[source] + ' Quais os valores e horários para consulta presencial em Campinas?');
+    return whatsappBase + '?text=' + encodeURIComponent('Olá! ' + introductions[source] + ' Quais são os valores e horários para a primeira consulta presencial em Campinas?');
   }
   const request = mode === 'inPerson'
     ? 'Quais os valores e horários para consulta presencial no Espaço Núr em Campinas?'

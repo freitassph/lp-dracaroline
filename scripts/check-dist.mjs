@@ -24,7 +24,7 @@ assert.match(home, /<h1[^>]*>Psiquiatra em<br[^>]*\/> <em>Campinas\.<\/em><\/h1>
 const hero = home.match(/<section class="hero frame"[^]*?<\/section>/)?.[0];
 assert.ok(hero, 'A abertura deve apresentar a consulta presencial em Campinas.');
 assert.match(hero, /hero-kicker">[^<]*<span><\/span> Consulta particular para adultos/);
-assert.match(hero, /class="hero-summary">Consulta presencial no Espaço Núr, no Parque Taquaral\./);
+assert.match(hero, /class="hero-summary">Consulta presencial no <span class="office-name">Espaço Núr<\/span>, no Parque Taquaral\./);
 assert.doesNotMatch(hero, /online|videochamada/i);
 assert.match(hero, /href="#presencial">Ver endereço/);
 assert.match(hero, /<source media="\(max-width: 480px\)" srcSet="\/assets\/caroline-aires-640\.webp"/i);
@@ -33,11 +33,14 @@ assert.match(home, /href="#online"[^]*?Consulta online<small>Atendimento por ví
 assert.match(home, /href="\/leituras\/primeira-consulta-psiquiatrica">Como se preparar para a primeira consulta/);
 assert.match(home, /href="\/leituras\/consulta-psiquiatrica-online">Como se preparar para a consulta online/);
 assert.match(home, /Como consultar horários em Campinas\?/);
-assert.match(hero, /Envie a mensagem pronta para a recepção\. Não precisa contar o motivo da consulta\./);
+assert.match(hero, /class="hero-care">Na primeira consulta, a Dra\. Caroline [^<]*saúde física[^<]*próximos passos\./);
+assert.match(hero, /No WhatsApp, toque em Enviar\. Não precisa contar o motivo da consulta\./);
+assert.doesNotMatch(home, /R\s*\$|\bBRL\b|"price(?:Range)?"\s*:|oitocentos reais/i,
+  'O valor da consulta deve ficar com a recepção, inclusive nos metadados.');
 assert.match(home, /Qual é o valor da consulta particular em Campinas\?/);
 assert.match(home, /Se o WhatsApp não abrir, salve o número <span class="phone-number">\(19\) 99014-3494<\/span>/);
 assert.match(home, /data-copy-phone="true" hidden="">Copiar número/);
-assert.match(home, /class="hero-actions"><a[^>]*data-booking-mode="inPerson"[^>]*>Valores e horários no WhatsApp/);
+assert.match(home, /class="hero-actions"><a[^>]*data-booking-mode="inPerson"[^>]*>Consultar horários no WhatsApp/);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
@@ -106,8 +109,9 @@ assert.equal(home.match(/abre o WhatsApp em nova aba/g)?.length, 4);
 assert.equal(home.match(/<a [^>]*href="https:\/\/wa\.me\/[^"]+" rel="noopener noreferrer" data-booking-mode=/g)?.length, 4);
 assert.doesNotMatch(home, /<button[^>]*data-booking-mode/);
 assert.match(home, /WhatsApp \(19\) 99014-3494\. A recepção confirma o agendamento/);
-assert.match(home, /id="presencial"[^]*?data-booking-mode="inPerson">Agendar presencial pelo WhatsApp/);
-assert.match(home, /id="online"[^]*?data-booking-mode="online">Agendar online pelo WhatsApp/);
+assert.match(home, /id="presencial"[^]*?data-booking-mode="inPerson">Pedir horários em Campinas/);
+assert.match(home, /id="online"[^]*?data-booking-mode="online">Pedir horários online/);
+assert.match(home, /A consulta só fica marcada após a confirmação do consultório\./);
 assert.match(home, /header-action[^>]+href="#contato"/);
 assert.match(home, /class="contact-grid" id="contato" tabindex="-1"/i);
 for (const id of ['presencial', 'online']) {
@@ -116,7 +120,7 @@ for (const id of ['presencial', 'online']) {
   assert.ok(card.indexOf('class="contact-detail"') < card.indexOf('data-booking-mode='),
     'A instrução da modalidade deve vir antes do pedido de agendamento.');
 }
-assert.match(home, /Aguarde a confirmação do horário/);
+assert.match(home, /A recepção informa o valor e os horários\./);
 for (const [search, referrer, source, phrase] of [
   ['', '', 'site', 'Vim pelo site'],
   ['?utm_source=google&utm_medium=cpc&utm_term=PRIVATE', '', 'googleAds', 'anúncio'],
@@ -138,7 +142,10 @@ for (const [search, referrer, source, phrase] of [
     const text = url.searchParams.get('text');
     assert.ok(text.includes(phrase) && text.includes('valores e horários'));
     assert.match(text, mode === 'online' ? /consulta online/ : /presencial.+Campinas/);
-    assert.doesNotMatch(text, /PRIVATE|utm_|gclid|https:/);
+    if (source === 'googleAds' && mode === 'inPerson') {
+      assert.match(text, /primeira consulta presencial em Campinas/);
+    }
+    assert.doesNotMatch(text, /PRIVATE|utm_|gclid|https:|R\s*\$/);
   }
 }
 assert.match(home, /href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&amp;destination=Espa%C3%A7o%20N%C3%BAr/);
