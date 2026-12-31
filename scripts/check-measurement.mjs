@@ -1,10 +1,30 @@
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 import { build } from 'vite';
+import config from '../vercel.json' with { type: 'json' };
 
 // Run the production tag adapter in memory. No browser profile, cookies or network.
 const id = 'G-TEST1234';
 const origin = 'https://dracarolineaires.com.br';
+const pageDestination = 'AW-18627031589/WdF1CNjz-dAdEKXkh7JF';
+const policy = config.headers.flatMap(rule => rule.headers).find(h => h.key === 'Content-Security-Policy').value;
+const connections = policy.split(';').map(s => s.trim()).find(s => s.startsWith('connect-src ')).split(/\s+/);
+assert.deepEqual(connections.filter(url => /googlesyndication|google\.com\/pagead|^https:\/\/www\.google\.com\/?$/.test(url)).sort(), [
+  'https://pagead2.googlesyndication.com/ccm/collect',
+  'https://pagead2.googlesyndication.com/pagead/conversion/18627031589/',
+  'https://www.google.com/pagead/uconversion/18627031589/',
+]);
+
+function checkAdsView(events, count) {
+  const views = events.filter(([, name]) => name === 'conversion');
+  assert.equal(views.length, count);
+  for (const [, , fields] of views) {
+    assert.deepEqual({ ...fields }, {
+      send_to: pageDestination, page_location: origin + '/', page_title: 'Página inicial',
+      page_referrer: '', value: 0, currency: 'BRL', restricted_data_processing: true,
+    });
+  }
+}
 const result = await build({
   configFile: false, envFile: false, logLevel: 'silent',
   define: { 'import.meta.env.VITE_GA4_MEASUREMENT_ID': JSON.stringify(id) },
@@ -59,11 +79,12 @@ function simulate({ analytics = false, ads = false, path = '/', referrer = '', c
     const adsSetup = commands.find(([key, destination]) => key === 'config' && destination.startsWith('AW-'));
     if (adsSetup) {
       assert.doesNotMatch(JSON.stringify(adsSetup), /campaign_|p01|p02/);
-      assert.notEqual(adsSetup[2].send_page_view ?? globals.send_page_view, false);
+      assert.equal(adsSetup[2].send_page_view, false, 'Use the explicit secondary home action only');
     }
   }
   const events = commands.filter(([key]) => key === 'event');
   const configs = commands.filter(([key]) => key === 'config');
+  checkAdsView(events, Number(configs.some(([, dest]) => dest.startsWith('AW-'))));
   assert.doesNotMatch(JSON.stringify(commands), /PRIVATE|wa\.me|5519990143494|utm_|gclid|videochamada|presencial|835334751499|836304981830/);
   const count = events.length;
   applyMeasurement({ analytics: false, ads: false }, true);
@@ -80,7 +101,8 @@ for (const settings of [{}, { ads: true, referrer: 'https://example.org/PRIVATE'
 const adsOnly = simulate({ ads: true });
 assert.equal(adsOnly.scripts.length, 1);
 assert.match(adsOnly.configs[0][1], /^AW-/);
-assert.equal(adsOnly.events.length, 0);
+assert.equal(adsOnly.events.length, 1);
+checkAdsView(adsOnly.events, 1);
 for (const [creative, label] of [['835334751499', 'a1'], ['836304981830', 'a2'], ['PRIVATE', undefined]]) {
   for (const analytics of [false, true]) {
     const { configs, events } = simulate({ analytics, ads: true, content: '&utm_content=' + creative });
@@ -103,7 +125,8 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(ga.campaign_medium, 'cpc');
     assert.equal(events[0][1], 'page_view');
     assert.equal(events[0][2].button_id, undefined);
-    const clicks = events.slice(1);
+    checkAdsView(events, Number(ads));
+    const clicks = events.slice(1).filter(([, name]) => name !== 'conversion');
     assert.deepEqual(clicks.map(([, , params]) => params.button_id), ['header', 'hero', 'contact_1', 'contact_2']);
     for (const [, name, params] of clicks) {
       assert.equal(name, 'booking_whatsapp_click');
@@ -114,7 +137,7 @@ for (const campaign of ['p01', 'p02']) {
     assert.equal(events[0][2].campaign_medium, 'cpc');
     assert.equal(events[0][2].campaign_name, campaign);
     assert.equal(events[0][2].campaign_id, ga.campaign_id);
-    for (const [, , fields] of events) {
+    for (const [, , fields] of events.filter(([, name]) => name !== 'conversion')) {
       assert.equal(fields.send_to, id);
       assert.equal(fields.page_location, origin + '/');
       assert.equal(fields.page_referrer, '');
@@ -143,6 +166,7 @@ for (const first of ['ads', 'analytics']) {
   assert.equal(location.search, '');
   const events = () => env.window.dataLayer.filter(c => c[0] === 'event' && c[1] === 'page_view');
   assert.equal(events().length, first === 'analytics' ? 1 : 0);
+  checkAdsView(env.window.dataLayer.filter(c => c[0] === 'event'), Number(first === 'ads'));
   apply({ analytics: true, ads: true }, true);
   apply({ analytics: true, ads: true }, true);
   assert.equal(location.reloaded, undefined, 'Expanding consent must not reload a scrubbed URL');
@@ -157,7 +181,9 @@ for (const first of ['ads', 'analytics']) {
   apply({ analytics: true, ads: false }, true);
   assert.equal(location.reloaded, true, 'Withdrawal should discard the old runtime');
   env.adapter.trackBookingClick('hero');
-  assert.equal(env.window.dataLayer.filter(c => c[0] === 'event').length, 1);
+  const recorded = env.window.dataLayer.filter(c => c[0] === 'event');
+  checkAdsView(recorded, 1);
+  assert.equal(recorded.length, 2);
 }
 // Exercise active, obscured, off-screen and withdrawn states with no network.
 function checkReady(visibility, analytics, navigation = 'navigate', campaign = 'p01') {

@@ -239,8 +239,16 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
   }
   if (next.ads && !previous?.ads && adsId) {
     window[`ga-disable-${adsId}`] = false;
-    // Base tag only. No conversion, tag grouping, captured forms or user data.
-    gtag('config', adsId, { ...tagSettings, send_page_view: true, restricted_data_processing: true, user_data: {} });
+    // Only the consented home view. The observation action has no monetary
+    // value and is independent of GA4 engagement and booking events.
+    gtag('config', adsId, { ...tagSettings, send_page_view: false, restricted_data_processing: true, user_data: {} });
+    gtag('event', 'conversion', {
+      ...pageFields,
+      send_to: adsId + '/WdF1CNjz-dAdEKXkh7JF',
+      value: 0,
+      currency: 'BRL',
+      restricted_data_processing: true,
+    });
   }
 
   const loaderId = next.analytics && measurementId ? measurementId : adsId;
