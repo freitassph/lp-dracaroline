@@ -22,7 +22,7 @@ function answer(status, data = {}) {
   } });
 }
 
-export async function measure(request, context, { storage, key = publicKey, now, production, auditOrigin = origin }) {
+export async function auditResponse(request, { storage, key = publicKey, now, production, auditOrigin = origin }) {
   const url = new URL(request.url);
   const audit = url.pathname === '/api/entregas';
   const test = url.pathname === '/' && url.search === '?auditoria=verificar';
@@ -42,7 +42,14 @@ export async function measure(request, context, { storage, key = publicKey, now,
     }
   }
 
-  // The static document always proceeds, including during a storage outage.
+  return null;
+}
+
+// The Vercel middleware sees the request only. It cannot classify the HTML response.
+export async function measure(request, context, options) {
+  const response = await auditResponse(request, options);
+  if (response) return response;
+  const { storage, now, production } = options;
   if (production) {
     try {
       const code = campaign(request);

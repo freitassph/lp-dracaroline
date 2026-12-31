@@ -36,6 +36,10 @@ O Worker `caroline-aires` da conta Veanio entrega os arquivos estáticos e usa o
 
 O contador usa incremento SQL atômico por data de Brasília e campanha. Não há limite de 28 entradas. O diagnóstico assinado testa 40 incrementos em lote com chave isolada e remoção transacional. Não dispare cliques pagos para testar. O adaptador Vercel continua disponível durante a propagação de DNS e a reversão.
 
+Na versão 3, a Cloudflare conserva os pedidos em `totais`. Um lote D1 grava também uma classificação por pedido elegível. As chaves `html:AAAA-MM-DD` e `other:AAAA-MM-DD` ficam fora das datas civis. Em `respostas`, `html2xx` exige uma resposta HTML 2xx com corpo, sem intervalo, anexo ou indicação de comprimento zero. `outras` inclui erros, respostas sem HTML completo e exceções na origem. A soma pode ser menor que o total em dias de transição. Sem classificação o campo é nulo. A versão 2 continua disponível na contingência e só mede pedidos. A resposta do servidor não comprova exibição no aparelho.
+
+Com consentimento de audiência v5, `landing_ready`, `whatsapp_visible` e `booking_whatsapp_click` recebem o mesmo `entry_code` permitido em nova navegação paga identificada. Agregue sessões distintas por etapa. Um clique abre o caminho para o WhatsApp. Somente a recepção confirma conversas.
+
 A origem pública configurada é `https://dracarolineaires.com.br/`. A home é a única URL no sitemap. Leituras e páginas legais são navegáveis e usam `noindex, follow`. A medição começa desligada. Quando o stream aprovado for configurado no domínio oficial, o aviso oferece consentimento, recusa e revisão das preferências. A documentação descreve a operação do stream e da Meta Ads.
 
 - [Produto, conteúdo e fontes](docs/01-produto-e-conteudo.md)

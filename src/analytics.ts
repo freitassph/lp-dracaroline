@@ -38,12 +38,21 @@ function gtag(..._command: unknown[]) {
 const bookingButtons = ['header', 'hero', 'contact_1', 'contact_2'] as const;
 export type BookingButton = typeof bookingButtons[number];
 
+// A session can survive a reload, but the original navigation cannot be counted twice.
+// Older grants retain the existing click event without new visibility or entry fields.
+function paidEntry() {
+  if (!active?.visibility || !entry || !('campaign_name' in entry)) return {};
+  const nav = globalThis.performance?.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const code = entry.campaign_name;
+  return nav?.type === 'navigate' && (code === 'p01' || code === 'p02') ? { entry_code: code } : {};
+}
+
 export function trackBookingClick(button: string | undefined) {
   if (!analyticsEnabled || !measurementId || window[`ga-disable-${measurementId}`] !== false) return;
   // Only emit a known position, never link text, destination or arbitrary DOM values.
   const id = bookingButtons.find(value => value === button);
   if (!id) return;
-  gtag('event', 'booking_whatsapp_click', { ...pageFields, button_id: id, send_to: measurementId });
+  gtag('event', 'booking_whatsapp_click', { ...pageFields, ...paidEntry(), button_id: id, send_to: measurementId });
 }
 
 // Measure usable controls only in a visible, consented document. Never read or
@@ -65,14 +74,7 @@ function watchBookingButtons(id: string) {
     if (!analyticsEnabled || window[`ga-disable-${id}`] !== false || document.visibilityState !== 'visible') return;
     if (!ready) {
       ready = true;
-      const nav = globalThis.performance?.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
-      const code = entry && 'campaign_name' in entry ? entry.campaign_name : undefined;
-      // Distinguish an actual new navigation from a reload, history traversal
-      // or unknown navigation. Session attribution can outlive this page.
-      const paid = nav?.type === 'navigate' && (code === 'p01' || code === 'p02');
-      gtag('event', 'landing_ready', {
-        ...pageFields, ...(paid ? { entry_code: code } : {}), send_to: id,
-      });
+      gtag('event', 'landing_ready', { ...pageFields, ...paidEntry(), send_to: id });
     }
     for (const [position, link] of pending) {
       const box = link.getBoundingClientRect();
@@ -81,7 +83,7 @@ function watchBookingButtons(id: string) {
       const y = box.top + box.height / 2;
       if (!link.contains(document.elementFromPoint(x, y))) continue;
       pending.delete(position);
-      gtag('event', 'whatsapp_visible', { ...pageFields, button_id: position, send_to: id });
+      gtag('event', 'whatsapp_visible', { ...pageFields, ...paidEntry(), button_id: position, send_to: id });
     }
     if (!pending.size) controller.abort();
   }

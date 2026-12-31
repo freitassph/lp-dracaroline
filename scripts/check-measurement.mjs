@@ -216,9 +216,21 @@ function checkReady(visibility, analytics, navigation = 'navigate', campaign = '
     assert.equal(events()[2][2].send_to, id);
     assert.doesNotMatch(JSON.stringify(events()), /wa\.me|5519990143494/);
   }
-  const expected = analytics ? (visibility ? 3 : 1) : 0;
+  const paidCode = visibility && navigation === 'navigate' && ['p01','p02'].includes(campaign) ? campaign : undefined;
+  if (analytics && visibility) assert.equal(events()[2][2].entry_code, paidCode);
+  env.adapter.trackBookingClick('hero');
+  if (analytics) {
+    const [,name,fields] = events().at(-1);
+    assert.equal(name,'booking_whatsapp_click');
+    assert.equal(fields.send_to,id);
+    assert.equal(fields.button_id,'hero');
+    assert.equal(fields.entry_code,paidCode);
+    assert.doesNotMatch(JSON.stringify(fields),/wa\.me|utm_|PRIVATE|5519990143494/);
+  }
+  const expected = analytics ? (visibility ? 4 : 2) : 0;
   assert.equal(events().length, expected);
   apply({ analytics: false, ads: false }, true);
+  env.adapter.trackBookingClick('hero');
   paint();
   assert.equal(events().length, expected);
   assert.equal(frames.size, 0);
