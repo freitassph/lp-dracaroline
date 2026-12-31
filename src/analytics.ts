@@ -1,4 +1,5 @@
 import { campaignFields } from './attribution';
+import { startContainer, signalContainer, revokeContainer } from './container';
 import { site } from './site';
 
 declare global {
@@ -33,6 +34,7 @@ let stopVisibility: (() => void) | undefined;
 
 function gtag(..._command: unknown[]) {
   (window.dataLayer ??= []).push(arguments);
+  if (_command[0] === 'event' && typeof _command[1] === 'string') signalContainer(_command[1]);
 }
 
 const bookingButtons = ['header', 'hero', 'contact_1', 'contact_2'] as const;
@@ -150,6 +152,7 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
   const previous = active;
   if (previous && ((previous.analytics && !next.analytics) || (previous.ads && !next.ads))) {
     analyticsEnabled = false;
+    revokeContainer();
     stopVisibility?.();
     for (const id of [measurementId, adsId]) {
       if (id) window[`ga-disable-${id}`] = true;
@@ -248,5 +251,6 @@ export function applyMeasurement(choices: Measurement, canReload: boolean) {
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(loaderId);
     document.head.append(script);
   }
+  if (next.analytics && measurementId) startContainer(measurementId);
   syncVisibility();
 }
