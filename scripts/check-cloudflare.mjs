@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import worker,{d1Counter} from '../server/cloudflare.js';
 import {dayBR} from '../server/entrada.js';
+import {deliverySummary} from '../server/summary.js';
 const db = new DatabaseSync(':memory:');
 db.exec(readFileSync('server/schema.sql','utf8'));
 const DB = {
@@ -61,6 +62,8 @@ try {
   const old='2020-12-31';
   db.prepare('INSERT INTO entradas VALUES (?,?,?)').run(old,'p02',4);
   assert.equal((await counter.report(old)).respostas.p02,null);
+  assert.deepEqual((await deliverySummary(DB,old,old)).linhas,
+    [{id:'24659730903',pedidos:4,html:null,outras:null,semClasse:4,dias:1}]);
   await counter.record(old,'p02',true);
   assert.deepEqual((await counter.report(old)),{versao:3,dia:old,totais:{p01:null,p02:5},
     respostas:{p01:null,p02:{html2xx:1,outras:0}}});
@@ -76,6 +79,27 @@ try {
   } finally {console.warn=saved}
   assert.equal((await get('/api/entregas?dia=2026-12-29')).status,404);
   assert.equal(await (await get('/privacidade')).text(),'/privacidade.html');
+  const before = db.prepare('SELECT total_changes() AS n').get().n;
+  const report = await deliverySummary(DB,day,day);
+  assert.deepEqual(report, {
+    versao:1, dominio:'dracarolineaires.com.br', fuso:'America/Sao_Paulo', inicio:day, fim:day,
+    linhas:[
+      {id:'24655474451',pedidos:40,html:40,outras:0,semClasse:0,dias:1},
+      {id:'24659730903',pedidos:10,html:1,outras:9,semClasse:0,dias:1},
+    ],
+  });
+  assert.deepEqual((await deliverySummary(DB,old,old)).linhas,
+    [{id:'24659730903',pedidos:5,html:1,outras:0,semClasse:4,dias:1}]);
+  assert.deepEqual((await deliverySummary(DB,'2002-01-01','2002-01-02')).linhas,[]);
+  for (const bad of [['2025-02-29',day],[day,'2002-01-01'],['2024-01-01','2025-01-01'],[null,day]]) {
+    await assert.rejects(deliverySummary(DB,...bad));
+  }
+  assert.equal(db.prepare('SELECT total_changes() AS n').get().n,before);
+  const invalid = {prepare:()=>({bind:()=>({all:async()=>({results:[
+    {dia:day,campanha:'p01',total:1},{dia:'html:'+day,campanha:'p01',total:2},
+  ]})})})};
+  await assert.rejects(deliverySummary(invalid,day,day));
+  assert.equal((await get('/api/entregas?inicio='+day+'&fim='+day)).status,404);
   assert.equal((await get('/termos.html?utm_campaign=p01')).headers.get('location'),root+'/termos?utm_campaign=p01');
   assert.equal((await worker.fetch(new Request('https://www.dracarolineaires.com.br/?x=1'),env,ctx)).headers.get('location'),root+'/?x=1');
   console.log('Worker e SQLite. p01 40/40 HTML, p02 1/10 HTML. 503, interrupção, legado, falha atômica e rotas verificados.');

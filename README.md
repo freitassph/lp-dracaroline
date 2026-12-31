@@ -25,6 +25,10 @@ npm run check
 
 ## Aceite e operação
 
+### Leitura pelo Sistema Veanio
+
+O vínculo privado `EntradasCampanha.totais(inicio, fim)` lê até 366 dias civis de Brasília e agrupa os pedidos por campanha verificada. Retorna pedidos, respostas HTML 2xx, outras respostas, pedidos antigos sem classificação e quantidade de dias com registros. Ausência de linha não prova zero. O contador mede requisições e não identifica pessoas, sessões, contatos ou vendas. A leitura não grava dados e não cria URL pública. O painel não recebe o banco nem a chave da auditoria.
+
 ### Publicação na Cloudflare
 
 O Worker `caroline-aires` da conta Veanio entrega os arquivos estáticos e usa o binding privado D1 `DB` para os totais de entrada. O banco é `caroline-entregas`. O esquema está em `server/schema.sql`. Nunca recrie o banco em uma atualização.

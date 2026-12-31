@@ -1,6 +1,6 @@
 // The site, GA4 and the delivery counter share the same verified Google Ads pairs.
 // Only constants can leave this function, never a value copied from the URL.
-const campaigns = [
+export const campaigns = [
   { code: 'p01', id: '24655474451' }, // Campinas
   { code: 'p02', id: '24659730903' }, // Sumaré
 ];
