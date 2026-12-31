@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FreitasLabCredit } from '../components/FreitasLabCredit';
+import { VeanioCredit } from '../components/VeanioCredit';
 import type { BookingButton } from './analytics';
 import { Icon, Monogram } from './icons';
 import { PrivacyControls } from './privacy';
@@ -107,7 +107,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <p>Em caso de urgência, procure um pronto atendimento ou ligue para o SAMU <a href="tel:192">192</a>.</p>
-          <FreitasLabCredit theme="dark" />
+          <VeanioCredit theme="dark" />
         </div>
       </div>
     </footer>

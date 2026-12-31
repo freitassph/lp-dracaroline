@@ -1,7 +1,7 @@
-import './freitaslab-credit.css';
-// Import freitaslab-credit.css once in the app/layout or global stylesheet.
+import './veanio-credit.css';
+// Import veanio-credit.css once in the app/layout or global stylesheet.
 // No client directive, JavaScript handler or icon dependency is required.
-export function FreitasLabCredit({ theme = 'light' }: { theme?: 'light' | 'dark' }) {
+export function VeanioCredit({ theme = 'light' }: { theme?: 'light' | 'dark' }) {
   return (
     <a className="fl-credit" data-theme={theme} href="https://www.instagram.com/eupedrofreitas_/" target="_blank" rel="noopener noreferrer" aria-label="Veanio · Pedro Freitas. Design e tecnologia que elevam a saúde. Instagram de Pedro Freitas (abre em nova aba)">
       <svg className="fl-credit__logo" width="27" height="27" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
