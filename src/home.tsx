@@ -17,7 +17,7 @@ export function Home() {
           </div>
           <p className="hero-care">Na primeira consulta, a Dra. Caroline ouve sua história, considera sua saúde física e combina com você os próximos passos.</p>
           <div className="hero-actions">
-            <BookingAction mode="inPerson" button="hero">Consultar horários no WhatsApp</BookingAction>
+            <BookingAction mode="inPerson" button="hero">Consultar valores e horários pelo WhatsApp</BookingAction>
             <a className="quiet-link" href="#presencial">Ver endereço <Icon name="down" /></a>
           </div>
           <p className="booking-guide">No WhatsApp, toque em Enviar. Não precisa contar o motivo da consulta.</p>

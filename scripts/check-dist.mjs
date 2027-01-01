@@ -40,7 +40,7 @@ assert.doesNotMatch(home, /R\s*\$|\bBRL\b|"price(?:Range)?"\s*:|oitocentos reais
 assert.match(home, /Qual é o valor da consulta particular em Campinas\?/);
 assert.match(home, /Se o WhatsApp não abrir, salve o número <span class="phone-number">\(19\) 99014-3494<\/span>/);
 assert.match(home, /data-copy-phone="true" hidden="">Copiar número/);
-assert.match(home, /class="hero-actions"><a[^>]*data-booking-mode="inPerson"[^>]*>Consultar horários no WhatsApp/);
+assert.match(home, /class="hero-actions"><a[^>]*data-booking-mode="inPerson"[^>]*>Consultar valores e horários pelo WhatsApp</);
 assert.match(home, /<address><strong>Espaço Núr<\/strong><br\s*\/>Rua Percílio Neto, 293/);
 assert.match(home, /CRM-SP 166488 · RQE 104664/);
 assert.equal(documents.size, 7, 'Home, três leituras, dois documentos legais e 404.');
